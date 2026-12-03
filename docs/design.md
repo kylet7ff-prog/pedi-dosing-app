@@ -28,7 +28,7 @@ A paramedic opens the app mid-arrest, taps the color, taps the drug, and reads t
 4. **Record an intervention.** A button on every intervention — every medication and every defib shock, on both the regular list and the arrest view — records the dose given and the exact time it was given, into an on-device log for the call.
 5. **NEMSIS XML export.** The call log exports as NEMSIS XML through the iOS share sheet, for import into ImageTrend PCR.
 6. **Guide updates.** The app checks the LEMSA source for guide updates when it has a connection, so the dosing data stays current when LEMSA revises the guide. Offline, it always works from the last-known data, and the dosing data bundled with the app is the fallback.
-7. **Theme.** Visual theme based on the Contra Costa County website (contracosta.ca.gov).
+7. **Theme.** ConFire colors — the engine-livery palette (black upper cab, red lower body, gold lettering, red-and-gold chevron), the same palette as Kyle's Morning Brief Dashboard. Decided by Kyle Dec 3, 2026.
 
 ## What the app is not (non-goals / anti-goals)
 
@@ -76,7 +76,8 @@ Yes. Building iOS first does not block Android. The dosing data (JSON) and the N
 - Red cardiac arrest button at the top of the medication list; arrest view shows arrest meds + defib joules for that color.
 - Record button on every intervention (meds and defib, both views); log records dose given + exact time.
 - NEMSIS XML export for ImageTrend PCR.
-- Theme based on the Contra Costa County website.
+- Theme: ConFire colors (engine livery), decided Dec 3, 2026.
+- Plain-text timeline export kept as a fallback alongside the NEMSIS XML export, decided Dec 3, 2026.
 - Approach 2: bundled data + update check against LEMSA.
 - Equipment sizes excluded — dosing only.
 - Naming: the county uses "PediTape" (not Broselow). The app uses PediTape naming throughout.
