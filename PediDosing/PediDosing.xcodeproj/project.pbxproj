@@ -13,6 +13,11 @@
 		00AA0000000000000000000D /* PediDosingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000007 /* PediDosingTests.swift */; };
 		00AA0000000000000000000E /* PediDosingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000008 /* PediDosingUITests.swift */; };
 		00AA0000000000000000000F /* PediDosingUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000009 /* PediDosingUITestsLaunchTests.swift */; };
+		00AA00000000000000000050 /* GuideModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000040 /* GuideModels.swift */; };
+		00AA00000000000000000053 /* guide-bundled.json in Resources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000043 /* guide-bundled.json */; };
+		00AA00000000000000000054 /* guide-bundled.json in Resources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000043 /* guide-bundled.json */; };
+		00AA00000000000000000055 /* guide-fixture.json in Resources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000046 /* guide-fixture.json */; };
+		00AA00000000000000000056 /* GuideValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000044 /* GuideValidatorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,6 +47,10 @@
 		00AA00000000000000000003 /* PediDosingUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PediDosingUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00AA00000000000000000008 /* PediDosingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PediDosingUITests.swift; sourceTree = "<group>"; };
 		00AA00000000000000000009 /* PediDosingUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PediDosingUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		00AA00000000000000000040 /* GuideModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideModels.swift; sourceTree = "<group>"; };
+		00AA00000000000000000043 /* guide-bundled.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = guide-bundled.json; sourceTree = "<group>"; };
+		00AA00000000000000000044 /* GuideValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideValidatorTests.swift; sourceTree = "<group>"; };
+		00AA00000000000000000046 /* guide-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = guide-fixture.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +124,7 @@
 		00AA00000000000000000014 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				00AA00000000000000000040 /* GuideModels.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -143,6 +153,7 @@
 		00AA00000000000000000018 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				00AA00000000000000000043 /* guide-bundled.json */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -151,6 +162,7 @@
 			isa = PBXGroup;
 			children = (
 				00AA00000000000000000007 /* PediDosingTests.swift */,
+				00AA00000000000000000044 /* GuideValidatorTests.swift */,
 				00AA0000000000000000001A /* Fixtures */,
 			);
 			path = PediDosingTests;
@@ -159,6 +171,7 @@
 		00AA0000000000000000001A /* Fixtures */ = {
 			isa = PBXGroup;
 			children = (
+				00AA00000000000000000046 /* guide-fixture.json */,
 			);
 			path = Fixtures;
 			sourceTree = "<group>";
@@ -278,6 +291,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				00AA0000000000000000000C /* Assets.xcassets in Resources */,
+				00AA00000000000000000053 /* guide-bundled.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -285,6 +299,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				00AA00000000000000000054 /* guide-bundled.json in Resources */,
+				00AA00000000000000000055 /* guide-fixture.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -304,6 +320,7 @@
 			files = (
 				00AA0000000000000000000A /* PediDosingApp.swift in Sources */,
 				00AA0000000000000000000B /* ContentView.swift in Sources */,
+				00AA00000000000000000050 /* GuideModels.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -312,6 +329,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				00AA0000000000000000000D /* PediDosingTests.swift in Sources */,
+				00AA00000000000000000056 /* GuideValidatorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
