@@ -6,7 +6,9 @@
 //  (persisted update if one validates, otherwise bundled — Task 2.4),
 //  and fires the guide update check in a detached task (Task 2.3) so it
 //  can never block or delay the UI — the UI reads only GuideStore,
-//  injected into the environment here (Task 3.1).
+//  injected into the environment here (Task 3.1). The per-call log
+//  store (Task 4.1, injected here as deferred from Task 3.1) is
+//  injected alongside it.
 //
 
 import SwiftUI
@@ -15,11 +17,14 @@ import SwiftUI
 struct PediDosingApp: App {
 
     private let guideStore: GuideStore
+    private let logStore: LogStore
 
     init() {
         let store = GuideStore(storageURL: Self.guideStorageURL())
         store.loadInitialGuide()
         guideStore = store
+
+        logStore = LogStore(directory: Self.logsDirectory())
 
         let updateService = GuideUpdateService(source: RemoteGuideSource(), store: store)
         Task.detached {
@@ -31,6 +36,7 @@ struct PediDosingApp: App {
         WindowGroup {
             HomeColorListView()
                 .environment(guideStore)
+                .environment(logStore)
         }
     }
 
@@ -38,5 +44,11 @@ struct PediDosingApp: App {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
         return base.appendingPathComponent("guide-current.json")
+    }
+
+    private static func logsDirectory() -> URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent("CallLogs", isDirectory: true)
     }
 }

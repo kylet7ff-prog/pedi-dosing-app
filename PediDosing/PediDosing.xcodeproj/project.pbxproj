@@ -27,6 +27,9 @@
 		00AA00000000000000000072 /* MedicationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000062 /* MedicationDetailView.swift */; };
 		00AA00000000000000000073 /* CardiacArrestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000063 /* CardiacArrestView.swift */; };
 		00AA00000000000000000074 /* FlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000064 /* FlowUITests.swift */; };
+		00AA00000000000000000090 /* LogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000080 /* LogModels.swift */; };
+		00AA00000000000000000091 /* LogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000081 /* LogStore.swift */; };
+		00AA00000000000000000092 /* LogStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000082 /* LogStoreTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +72,9 @@
 		00AA00000000000000000062 /* MedicationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationDetailView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000063 /* CardiacArrestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardiacArrestView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000064 /* FlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowUITests.swift; sourceTree = "<group>"; };
+		00AA00000000000000000080 /* LogModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogModels.swift; sourceTree = "<group>"; };
+		00AA00000000000000000081 /* LogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogStore.swift; sourceTree = "<group>"; };
+		00AA00000000000000000082 /* LogStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogStoreTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -142,6 +148,7 @@
 			isa = PBXGroup;
 			children = (
 				00AA00000000000000000040 /* GuideModels.swift */,
+				00AA00000000000000000080 /* LogModels.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -159,6 +166,7 @@
 		00AA00000000000000000016 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				00AA00000000000000000081 /* LogStore.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -189,6 +197,7 @@
 				00AA00000000000000000044 /* GuideValidatorTests.swift */,
 				00AA00000000000000000045 /* GuideStoreTests.swift */,
 				00AA00000000000000000048 /* GuideUpdateServiceTests.swift */,
+				00AA00000000000000000082 /* LogStoreTests.swift */,
 				00AA0000000000000000001A /* Fixtures */,
 			);
 			path = PediDosingTests;
@@ -354,6 +363,8 @@
 				00AA00000000000000000071 /* ColorDetailView.swift in Sources */,
 				00AA00000000000000000072 /* MedicationDetailView.swift in Sources */,
 				00AA00000000000000000073 /* CardiacArrestView.swift in Sources */,
+				00AA00000000000000000090 /* LogModels.swift in Sources */,
+				00AA00000000000000000091 /* LogStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -365,6 +376,7 @@
 				00AA00000000000000000056 /* GuideValidatorTests.swift in Sources */,
 				00AA00000000000000000057 /* GuideStoreTests.swift in Sources */,
 				00AA00000000000000000059 /* GuideUpdateServiceTests.swift in Sources */,
+				00AA00000000000000000092 /* LogStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
