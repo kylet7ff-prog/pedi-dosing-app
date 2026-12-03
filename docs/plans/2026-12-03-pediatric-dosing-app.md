@@ -176,6 +176,14 @@ Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and a
 - [ ] Run — expect failure. [MAC] Implement: fire the check in a detached `Task` at launch; UI reads only `GuideStore`. Run — expect pass. [MAC]
 - [ ] Commit: both files — message `feat: launch-time update check, non-blocking`.
 
+### Task 2.4: Load the persisted guide at launch (ADDED 2026-12-03, after Phase 2)
+- **Why:** flagged during Phase 2 — `GuideStore` had no load-persisted-guide path, so a downloaded guide update would not survive an app relaunch (`PediDosingApp` always started from `loadBundled()`). Approved to ride along with Phase 3.
+- **Files:** modify `PediDosing/Data/GuideStore.swift`; modify `PediDosing/App/PediDosingApp.swift`; extend `PediDosingTests/GuideStoreTests.swift`.
+- **Interfaces:** `func loadInitialGuide()` on `GuideStore` — if a persisted guide exists at `storageURL` and validates, it becomes `current`; on any problem (no file, undecodable, invalid) it falls back to `loadBundled()`; it never throws and never leaves an empty guide when a bundled guide exists. Launch calls `loadInitialGuide()` instead of `loadBundled()`.
+- [ ] Write failing tests: `testLoadInitialGuideUsesPersistedGuideWhenValid`, `testLoadInitialGuideFallsBackToBundledWhenPersistedInvalid`, `testLoadInitialGuideFallsBackToBundledWhenNoPersistedFile`.
+- [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: all three files — message `feat: load persisted guide at launch`.
+
 ---
 
 ## Phase 3 — Core UI (fixture data only until Phase 7)
