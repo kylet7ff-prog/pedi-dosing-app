@@ -62,6 +62,54 @@ final class GuideStoreTests: XCTestCase {
         XCTAssertEqual(persisted, candidate)
     }
 
+    // MARK: - Task 2.4: launch loads the persisted guide when one exists
+
+    func testLoadInitialGuideUsesPersistedGuideWhenValid() throws {
+        let persisted = GuideDocument(
+            guideVersion: "FIXTURE-1",
+            guideDate: "1970-01-02",
+            colors: [
+                ColorBand(colorName: "Testred", minWeightKg: 1.0, maxWeightKg: 2.0, representativeWeightKg: 1.5),
+            ],
+            medications: [],
+            defib: []
+        )
+        try JSONEncoder().encode(persisted).write(to: storageURL)
+
+        let store = makeStore()
+        store.loadInitialGuide()
+
+        XCTAssertEqual(store.current, persisted)
+        XCTAssertEqual(store.guideVersion, "FIXTURE-1")
+    }
+
+    func testLoadInitialGuideFallsBackToBundledWhenPersistedInvalid() throws {
+        let invalid = GuideDocument(
+            guideVersion: "",
+            guideDate: "",
+            colors: [],
+            medications: [],
+            defib: []
+        )
+        try JSONEncoder().encode(invalid).write(to: storageURL)
+
+        let store = makeStore()
+        store.loadInitialGuide()
+
+        XCTAssertEqual(store.current.guideVersion, "FIXTURE-0")
+        XCTAssertEqual(store.current.colors.count, 3)
+    }
+
+    func testLoadInitialGuideFallsBackToBundledWhenNoPersistedFile() throws {
+        XCTAssertFalse(FileManager.default.fileExists(atPath: storageURL.path))
+
+        let store = makeStore()
+        store.loadInitialGuide()
+
+        XCTAssertEqual(store.current.guideVersion, "FIXTURE-0")
+        XCTAssertEqual(store.current.colors.count, 3)
+    }
+
     func testReplaceIfValidRejectsInvalidAndKeepsCurrent() throws {
         let store = makeStore()
         try store.loadBundled()

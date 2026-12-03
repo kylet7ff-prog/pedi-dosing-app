@@ -2,7 +2,8 @@
 //  PediDosingApp.swift
 //  PediDosing
 //
-//  App entry point. Constructs the guide store, loads the bundled guide,
+//  App entry point. Constructs the guide store, loads the active guide
+//  (persisted update if one validates, otherwise bundled — Task 2.4),
 //  and fires the guide update check in a detached task (Task 2.3) so it
 //  can never block or delay the UI — the UI reads only GuideStore, which
 //  is injected into the environment in Task 3.1.
@@ -17,7 +18,7 @@ struct PediDosingApp: App {
 
     init() {
         let store = GuideStore(storageURL: Self.guideStorageURL())
-        try? store.loadBundled()
+        store.loadInitialGuide()
         guideStore = store
 
         let updateService = GuideUpdateService(source: RemoteGuideSource(), store: store)
