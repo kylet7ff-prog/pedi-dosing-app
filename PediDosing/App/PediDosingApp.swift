@@ -5,8 +5,8 @@
 //  App entry point. Constructs the guide store, loads the active guide
 //  (persisted update if one validates, otherwise bundled — Task 2.4),
 //  and fires the guide update check in a detached task (Task 2.3) so it
-//  can never block or delay the UI — the UI reads only GuideStore, which
-//  is injected into the environment in Task 3.1.
+//  can never block or delay the UI — the UI reads only GuideStore,
+//  injected into the environment here (Task 3.1).
 //
 
 import SwiftUI
@@ -29,7 +29,8 @@ struct PediDosingApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomeColorListView()
+                .environment(guideStore)
         }
     }
 
