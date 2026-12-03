@@ -36,6 +36,16 @@ final class GuideUpdateServiceTests: XCTestCase {
         }
     }
 
+    /// A GuideSource that would only answer after a minute. Its sleep is
+    /// cancellation-cooperative, like URLSession's async calls.
+    private struct HangingSource: GuideSource {
+        let document: GuideDocument
+        func fetchLatest() async throws -> GuideDocument {
+            try await Task.sleep(nanoseconds: 60_000_000_000)
+            return document
+        }
+    }
+
     private func makeLoadedStore() throws -> GuideStore {
         let store = GuideStore(bundle: Bundle(for: GuideUpdateServiceTests.self), storageURL: storageURL)
         try store.loadBundled()
@@ -130,6 +140,25 @@ final class GuideUpdateServiceTests: XCTestCase {
 
         XCTAssertEqual(outcome, .invalidData)
         XCTAssertEqual(store.current, before)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: storageURL.path))
+    }
+
+    func testCheckForUpdateCompletesWithHangingSource() async throws {
+        let store = try makeLoadedStore()
+        let before = store.current
+        let service = GuideUpdateService(
+            source: HangingSource(document: newerDocument()),
+            store: store,
+            timeoutNanoseconds: 200_000_000
+        )
+
+        let started = Date()
+        let outcome = await service.checkForUpdate()
+        let elapsed = Date().timeIntervalSince(started)
+
+        XCTAssertEqual(outcome, .unavailable)
+        XCTAssertEqual(store.current, before)
+        XCTAssertLessThan(elapsed, 10, "check must give up at the timeout, not wait for the source")
         XCTAssertFalse(FileManager.default.fileExists(atPath: storageURL.path))
     }
 }

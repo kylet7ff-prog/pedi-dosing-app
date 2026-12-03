@@ -2,17 +2,39 @@
 //  PediDosingApp.swift
 //  PediDosing
 //
-//  App entry point. Per the implementation plan, this file only constructs
-//  the stores and injects them into the environment (wired up in later tasks).
+//  App entry point. Constructs the guide store, loads the bundled guide,
+//  and fires the guide update check in a detached task (Task 2.3) so it
+//  can never block or delay the UI — the UI reads only GuideStore, which
+//  is injected into the environment in Task 3.1.
 //
 
 import SwiftUI
 
 @main
 struct PediDosingApp: App {
+
+    private let guideStore: GuideStore
+
+    init() {
+        let store = GuideStore(storageURL: Self.guideStorageURL())
+        try? store.loadBundled()
+        guideStore = store
+
+        let updateService = GuideUpdateService(source: RemoteGuideSource(), store: store)
+        Task.detached {
+            _ = await updateService.checkForUpdate()
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
+    }
+
+    private static func guideStorageURL() -> URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent("guide-current.json")
     }
 }

@@ -22,6 +22,8 @@ enum GuideSourceError: Error, Equatable {
     /// The source answered, but its payload could not be decoded as a
     /// guide document.
     case malformedData
+    /// The source did not answer within the update check's timeout.
+    case timedOut
 }
 
 enum UpdateOutcome: Equatable {
@@ -68,17 +70,23 @@ struct GuideUpdateService {
     let source: GuideSource
     let store: GuideStore
 
+    /// How long a check waits for the source before giving up as
+    /// `.unavailable` (Task 2.3). The check must never hang the app.
+    var timeoutNanoseconds: UInt64 = 10_000_000_000
+
     /// Checks the source once. Never throws: every failure mode is one of
     /// the UpdateOutcome cases, and on any failure the store keeps the
     /// last known guide.
     func checkForUpdate() async -> UpdateOutcome {
         let candidate: GuideDocument
         do {
-            candidate = try await source.fetchLatest()
+            candidate = try await fetchLatestWithTimeout()
         } catch let error as GuideSourceError {
             switch error {
             case .malformedData:
                 return .invalidData
+            case .timedOut:
+                return .unavailable
             }
         } catch {
             return .unavailable
@@ -90,6 +98,26 @@ struct GuideUpdateService {
         return store.replaceIfValid(candidate)
             ? .updated(toVersion: candidate.guideVersion)
             : .invalidData
+    }
+
+    /// Races the source against the timeout. Whichever finishes first
+    /// decides; the loser is cancelled. A source that never answers
+    /// surfaces as GuideSourceError.timedOut.
+    private func fetchLatestWithTimeout() async throws -> GuideDocument {
+        try await withThrowingTaskGroup(of: GuideDocument.self) { group in
+            group.addTask {
+                try await source.fetchLatest()
+            }
+            group.addTask {
+                try await Task.sleep(nanoseconds: timeoutNanoseconds)
+                throw GuideSourceError.timedOut
+            }
+            guard let document = try await group.next() else {
+                throw GuideSourceError.timedOut
+            }
+            group.cancelAll()
+            return document
+        }
     }
 
     /// Update semantics from docs/guide-update-source.md: identical
