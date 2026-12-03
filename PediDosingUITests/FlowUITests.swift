@@ -44,4 +44,23 @@ final class FlowUITests: XCTestCase {
         XCTAssertLessThan(testred.frame.minY, testblue.frame.minY)
         XCTAssertLessThan(testblue.frame.minY, testgreen.frame.minY)
     }
+
+    // Task 3.3 (hard requirement): on a color screen, the CARDIAC
+    // ARREST button is the first element, above the medication list.
+    @MainActor
+    func testCardiacArrestButtonIsFirstElementOnColorScreen() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+
+        let firstMedication = app.staticTexts["Testmed"]
+        XCTAssertTrue(firstMedication.exists)
+        XCTAssertLessThan(arrestButton.frame.minY, firstMedication.frame.minY)
+    }
 }

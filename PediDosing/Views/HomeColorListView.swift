@@ -18,15 +18,19 @@ struct HomeColorListView: View {
             VStack(spacing: 0) {
                 List {
                     ForEach(sortedColors, id: \.colorName) { color in
-                        HStack {
-                            Text(color.colorName)
-                                .font(.headline)
-                            Spacer()
-                            Text(weightRangeText(for: color))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                        NavigationLink {
+                            ColorDetailView(color: color)
+                        } label: {
+                            HStack {
+                                Text(color.colorName)
+                                    .font(.headline)
+                                Spacer()
+                                Text(weightRangeText(for: color))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(minHeight: 56)
                         }
-                        .frame(minHeight: 56)
                         .listRowBackground(bandColor(for: color.colorName).opacity(0.25))
                     }
                 }

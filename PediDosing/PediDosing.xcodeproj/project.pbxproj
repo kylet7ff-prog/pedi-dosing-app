@@ -23,6 +23,7 @@
 		00AA00000000000000000058 /* GuideUpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000047 /* GuideUpdateService.swift */; };
 		00AA00000000000000000059 /* GuideUpdateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000048 /* GuideUpdateServiceTests.swift */; };
 		00AA00000000000000000070 /* HomeColorListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000060 /* HomeColorListView.swift */; };
+		00AA00000000000000000071 /* ColorDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000061 /* ColorDetailView.swift */; };
 		00AA00000000000000000074 /* FlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000064 /* FlowUITests.swift */; };
 /* End PBXBuildFile section */
 
@@ -62,6 +63,7 @@
 		00AA00000000000000000048 /* GuideUpdateServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideUpdateServiceTests.swift; sourceTree = "<group>"; };
 		00AA00000000000000000046 /* guide-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = guide-fixture.json; sourceTree = "<group>"; };
 		00AA00000000000000000060 /* HomeColorListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeColorListView.swift; sourceTree = "<group>"; };
+		00AA00000000000000000061 /* ColorDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorDetailView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000064 /* FlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -161,6 +163,7 @@
 			isa = PBXGroup;
 			children = (
 				00AA00000000000000000060 /* HomeColorListView.swift */,
+				00AA00000000000000000061 /* ColorDetailView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -342,6 +345,7 @@
 				00AA00000000000000000052 /* GuideStore.swift in Sources */,
 				00AA00000000000000000058 /* GuideUpdateService.swift in Sources */,
 				00AA00000000000000000070 /* HomeColorListView.swift in Sources */,
+				00AA00000000000000000071 /* ColorDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
