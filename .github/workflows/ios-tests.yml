@@ -1,0 +1,48 @@
+# iOS test baseline — runs the plan's Task 0.3 gate in the cloud.
+#
+# Every push runs `xcodebuild test` for the PediDosing scheme on a free
+# GitHub-hosted macOS runner. No code signing is configured or needed for
+# test runs (CODE_SIGNING_ALLOWED=NO); signing/TestFlight are Shipmaster
+# steps that happen later, on a machine with Kyle's developer account.
+name: iOS Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: xcodebuild test (PediDosing)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: List available simulators
+        run: xcrun simctl list devices available
+
+      - name: Run tests (Task 0.3 baseline)
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project PediDosing/PediDosing.xcodeproj \
+            -scheme PediDosing \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild-test.log
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            TestResults.xcresult
+            xcodebuild-test.log
+          if-no-files-found: ignore
