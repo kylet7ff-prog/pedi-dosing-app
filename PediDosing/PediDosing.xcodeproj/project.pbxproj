@@ -15,10 +15,12 @@
 		00AA0000000000000000000F /* PediDosingUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000009 /* PediDosingUITestsLaunchTests.swift */; };
 		00AA00000000000000000050 /* GuideModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000040 /* GuideModels.swift */; };
 		00AA00000000000000000051 /* GuideValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000041 /* GuideValidator.swift */; };
+		00AA00000000000000000052 /* GuideStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000042 /* GuideStore.swift */; };
 		00AA00000000000000000053 /* guide-bundled.json in Resources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000043 /* guide-bundled.json */; };
 		00AA00000000000000000054 /* guide-bundled.json in Resources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000043 /* guide-bundled.json */; };
 		00AA00000000000000000055 /* guide-fixture.json in Resources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000046 /* guide-fixture.json */; };
 		00AA00000000000000000056 /* GuideValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000044 /* GuideValidatorTests.swift */; };
+		00AA00000000000000000057 /* GuideStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000045 /* GuideStoreTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,8 +52,10 @@
 		00AA00000000000000000009 /* PediDosingUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PediDosingUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		00AA00000000000000000040 /* GuideModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideModels.swift; sourceTree = "<group>"; };
 		00AA00000000000000000041 /* GuideValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideValidator.swift; sourceTree = "<group>"; };
+		00AA00000000000000000042 /* GuideStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideStore.swift; sourceTree = "<group>"; };
 		00AA00000000000000000043 /* guide-bundled.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = guide-bundled.json; sourceTree = "<group>"; };
 		00AA00000000000000000044 /* GuideValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideValidatorTests.swift; sourceTree = "<group>"; };
+		00AA00000000000000000045 /* GuideStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideStoreTests.swift; sourceTree = "<group>"; };
 		00AA00000000000000000046 /* guide-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = guide-fixture.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -135,6 +139,7 @@
 			isa = PBXGroup;
 			children = (
 				00AA00000000000000000041 /* GuideValidator.swift */,
+				00AA00000000000000000042 /* GuideStore.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -166,6 +171,7 @@
 			children = (
 				00AA00000000000000000007 /* PediDosingTests.swift */,
 				00AA00000000000000000044 /* GuideValidatorTests.swift */,
+				00AA00000000000000000045 /* GuideStoreTests.swift */,
 				00AA0000000000000000001A /* Fixtures */,
 			);
 			path = PediDosingTests;
@@ -325,6 +331,7 @@
 				00AA0000000000000000000B /* ContentView.swift in Sources */,
 				00AA00000000000000000050 /* GuideModels.swift in Sources */,
 				00AA00000000000000000051 /* GuideValidator.swift in Sources */,
+				00AA00000000000000000052 /* GuideStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -334,6 +341,7 @@
 			files = (
 				00AA0000000000000000000D /* PediDosingTests.swift in Sources */,
 				00AA00000000000000000056 /* GuideValidatorTests.swift in Sources */,
+				00AA00000000000000000057 /* GuideStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
