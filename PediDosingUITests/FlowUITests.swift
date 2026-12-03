@@ -128,4 +128,57 @@ final class FlowUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Defibrillation"].exists)
         XCTAssertFalse(app.staticTexts["2 J (fake)"].exists)
     }
+
+    // Task 4.2: tapping RECORD on a medication screen records the dose
+    // with the exact time — the confirmation with the recorded time
+    // appears. (Appearance in the call log itself is proven end to end
+    // by the Task 4.3 tests.)
+    @MainActor
+    func testRecordButtonAddsRecordToCurrentLog() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        let recordButton = app.buttons["recordDoseButton"]
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(recordButton.isEnabled)
+        recordButton.tap()
+
+        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmation.label.contains("Recorded"))
+    }
+
+    // Task 4.2 (extra, beyond the plan's named test): the record
+    // buttons on the cardiac arrest view's medication rows record the
+    // same way — arrest doses are recorded from this screen mid-call.
+    @MainActor
+    func testArrestViewRecordButtonAddsRecordToCurrentLog() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+        arrestButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Testdrug"].waitForExistence(timeout: 5))
+        let recordButton = app.buttons["recordDoseButton"].firstMatch
+        XCTAssertTrue(recordButton.isEnabled)
+        recordButton.tap()
+
+        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmation.label.contains("Recorded"))
+    }
 }

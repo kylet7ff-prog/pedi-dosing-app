@@ -7,9 +7,10 @@
 //  guide carries defibrillation settings for the color — a
 //  Defibrillation section with the first and subsequent shock texts.
 //  No defib entry for the color means the section is omitted
-//  entirely: placeholder joules are never shown. Record buttons are
-//  wired in Tasks 4.2 (medications) and 4.4 (shocks); until then
-//  they render disabled.
+//  entirely: placeholder joules are never shown. Medication record
+//  buttons append the displayed dose with the exact tap time to the
+//  current call log (Task 4.2); shock record buttons are wired in
+//  Task 4.4 and until then render disabled.
 //
 
 import SwiftUI
@@ -19,9 +20,18 @@ struct CardiacArrestView: View {
     let color: ColorBand
 
     @Environment(GuideStore.self) private var guideStore
+    @Environment(LogStore.self) private var logStore
+    @State private var lastRecordedAt: Date?
 
     var body: some View {
         List {
+            if let lastRecordedAt {
+                Section {
+                    Text("Recorded \(lastRecordedAt.formatted(date: .omitted, time: .standard))")
+                        .font(.headline)
+                        .accessibilityIdentifier("recordConfirmation")
+                }
+            }
             Section("Cardiac Arrest Medications") {
                 ForEach(arrestDoses, id: \.medication.name) { entry in
                     VStack(alignment: .leading, spacing: 4) {
@@ -34,9 +44,8 @@ struct CardiacArrestView: View {
                             Text("Draw up \(volumeText)")
                         }
                         Button("RECORD") {
-                            // Recording is wired in Task 4.2.
+                            recordMedication(entry)
                         }
-                        .disabled(true)
                         .accessibilityIdentifier("recordDoseButton")
                     }
                     .frame(minHeight: 56)
@@ -88,5 +97,33 @@ struct CardiacArrestView: View {
     /// carries any. Absence hides the whole Defibrillation section.
     private var defib: DefibSettings? {
         guideStore.current.defib.first { $0.colorName == color.colorName }
+    }
+
+    /// Records an arrest medication's displayed dose against the
+    /// current call, starting a new call first if none is active.
+    /// One tap is one record — repeat doses record repeatedly, with
+    /// no deduplication and no confirmation dialog. A failed write
+    /// shows no confirmation; recording never interrupts the arrest
+    /// flow with an error dialog.
+    private func recordMedication(_ entry: (medication: Medication, dose: MedicationDose)) {
+        if logStore.currentLog == nil {
+            logStore.startNewCall()
+        }
+        let record = InterventionRecord(
+            id: UUID(),
+            timestamp: Date(),
+            kind: .medication,
+            colorName: color.colorName,
+            medicationName: entry.medication.name,
+            doseText: entry.dose.doseText,
+            volumeText: entry.dose.volumeText,
+            joulesText: nil
+        )
+        do {
+            try logStore.append(record)
+            lastRecordedAt = record.timestamp
+        } catch {
+            // No confirmation is shown; see the note above.
+        }
     }
 }
