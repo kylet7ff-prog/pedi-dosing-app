@@ -104,6 +104,7 @@ Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and a
 - **Files:** modify this plan (record result below); no code changes.
 - [ ] Run `xcodebuild test` (cloud Mac) on the unmodified template project.
 - [ ] Record here: date, runner (which cloud Mac option), test count, pass/fail. **Baseline result: NOT RUN YET (no Mac available at planning time).**
+- **Status update 2026-12-03 (SPA iOS Builder):** Kyle chose the free route — GitHub Actions macOS runners. Tasks 0.1 and 0.2 are complete: the Xcode project was authored as text on the Linux planning machine (no compile possible there) and the plan's exact settings are in `project.pbxproj`. The workflow `.github/workflows/ios-tests.yml` runs this task's `xcodebuild test` on a `macos-15` runner on every push. **The baseline itself is still NOT RUN** — it executes on the first push once Kyle connects this repo to GitHub (his account, his step; nothing was signed up for or pushed by the Builder). Record the real result here when that first run completes. **Phase 1 remains gated until it passes.**
 - [ ] If the baseline fails: stop, report failures to Muse, do not start Phase 1.
 - [ ] Commit: this plan file — message `docs: record clean test baseline`.
 
