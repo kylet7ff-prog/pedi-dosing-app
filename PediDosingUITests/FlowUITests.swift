@@ -63,4 +63,26 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(firstMedication.exists)
         XCTAssertLessThan(arrestButton.frame.minY, firstMedication.frame.minY)
     }
+
+    // Task 3.4: a medication screen shows the dose and the draw-up
+    // volume for the selected color, exactly as the guide data states.
+    @MainActor
+    func testMedicationDetailShowsDoseAndVolume() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        XCTAssertTrue(app.staticTexts["10 mg (fake)"].waitForExistence(timeout: 5))
+        let volume = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "10 mL (fake)")
+        ).firstMatch
+        XCTAssertTrue(volume.exists)
+    }
 }

@@ -7,7 +7,7 @@
 //  the medication list — it is pinned in the VStack before the List so
 //  it can never scroll away or render below a medication row. The
 //  button becomes a NavigationLink to CardiacArrestView in Task 3.5;
-//  the medication rows gain their NavigationLinks in Task 3.4.
+//  medication rows navigate to MedicationDetailView (Task 3.4).
 //
 
 import SwiftUI
@@ -34,9 +34,13 @@ struct ColorDetailView: View {
 
             List {
                 ForEach(medicationsForColor, id: \.name) { medication in
-                    Text(medication.name)
-                        .font(.headline)
-                        .frame(minHeight: 56)
+                    NavigationLink {
+                        MedicationDetailView(medication: medication, color: color)
+                    } label: {
+                        Text(medication.name)
+                            .font(.headline)
+                            .frame(minHeight: 56)
+                    }
                 }
             }
         }
