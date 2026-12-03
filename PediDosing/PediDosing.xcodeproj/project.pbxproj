@@ -21,6 +21,8 @@
 		00AA00000000000000000055 /* guide-fixture.json in Resources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000046 /* guide-fixture.json */; };
 		00AA00000000000000000056 /* GuideValidatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000044 /* GuideValidatorTests.swift */; };
 		00AA00000000000000000057 /* GuideStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000045 /* GuideStoreTests.swift */; };
+		00AA00000000000000000058 /* GuideUpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000047 /* GuideUpdateService.swift */; };
+		00AA00000000000000000059 /* GuideUpdateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000048 /* GuideUpdateServiceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,6 +58,8 @@
 		00AA00000000000000000043 /* guide-bundled.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = guide-bundled.json; sourceTree = "<group>"; };
 		00AA00000000000000000044 /* GuideValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideValidatorTests.swift; sourceTree = "<group>"; };
 		00AA00000000000000000045 /* GuideStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideStoreTests.swift; sourceTree = "<group>"; };
+		00AA00000000000000000047 /* GuideUpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideUpdateService.swift; sourceTree = "<group>"; };
+		00AA00000000000000000048 /* GuideUpdateServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideUpdateServiceTests.swift; sourceTree = "<group>"; };
 		00AA00000000000000000046 /* guide-fixture.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = guide-fixture.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -140,6 +144,7 @@
 			children = (
 				00AA00000000000000000041 /* GuideValidator.swift */,
 				00AA00000000000000000042 /* GuideStore.swift */,
+				00AA00000000000000000047 /* GuideUpdateService.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -172,6 +177,7 @@
 				00AA00000000000000000007 /* PediDosingTests.swift */,
 				00AA00000000000000000044 /* GuideValidatorTests.swift */,
 				00AA00000000000000000045 /* GuideStoreTests.swift */,
+				00AA00000000000000000048 /* GuideUpdateServiceTests.swift */,
 				00AA0000000000000000001A /* Fixtures */,
 			);
 			path = PediDosingTests;
@@ -332,6 +338,7 @@
 				00AA00000000000000000050 /* GuideModels.swift in Sources */,
 				00AA00000000000000000051 /* GuideValidator.swift in Sources */,
 				00AA00000000000000000052 /* GuideStore.swift in Sources */,
+				00AA00000000000000000058 /* GuideUpdateService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -342,6 +349,7 @@
 				00AA0000000000000000000D /* PediDosingTests.swift in Sources */,
 				00AA00000000000000000056 /* GuideValidatorTests.swift in Sources */,
 				00AA00000000000000000057 /* GuideStoreTests.swift in Sources */,
+				00AA00000000000000000059 /* GuideUpdateServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
