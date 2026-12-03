@@ -52,4 +52,51 @@ final class GuideValidatorTests: XCTestCase {
         XCTAssertEqual(guide.defib[0].firstShockText, "2 J (fake)")
         XCTAssertEqual(guide.defib[0].subsequentShockText, "4 J (fake)")
     }
+
+    // MARK: - GuideValidator (Task 1.3)
+
+    func testValidatorAcceptsFixture() throws {
+        let guide = try loadFixture()
+        XCTAssertNoThrow(try GuideValidator().validate(guide))
+    }
+
+    func testValidatorRejectsUnknownColor() {
+        let guide = GuideDocument(
+            guideVersion: "FIXTURE-0",
+            guideDate: "1970-01-01",
+            colors: [
+                ColorBand(colorName: "Testred", minWeightKg: 1.0, maxWeightKg: 2.0, representativeWeightKg: 1.5),
+            ],
+            medications: [
+                Medication(
+                    name: "Testmed",
+                    indication: "Testing",
+                    concentration: "1 mg/mL (fake)",
+                    doses: [
+                        MedicationDose(colorName: "Testunknown", doseText: "10 mg (fake)", volumeText: nil, isCardiacArrest: false),
+                    ],
+                    notes: nil
+                ),
+            ],
+            defib: []
+        )
+        XCTAssertThrowsError(try GuideValidator().validate(guide)) { error in
+            XCTAssertEqual(error as? GuideValidationError, .unknownColor("Testunknown"))
+        }
+    }
+
+    func testValidatorRejectsMissingVersion() {
+        let guide = GuideDocument(
+            guideVersion: "",
+            guideDate: "1970-01-01",
+            colors: [
+                ColorBand(colorName: "Testred", minWeightKg: 1.0, maxWeightKg: 2.0, representativeWeightKg: 1.5),
+            ],
+            medications: [],
+            defib: []
+        )
+        XCTAssertThrowsError(try GuideValidator().validate(guide)) { error in
+            XCTAssertEqual(error as? GuideValidationError, .missingVersion)
+        }
+    }
 }
