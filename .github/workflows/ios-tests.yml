@@ -4,6 +4,13 @@
 # GitHub-hosted macOS runner. No code signing is configured or needed for
 # test runs (CODE_SIGNING_ALLOWED=NO); signing/TestFlight are Shipmaster
 # steps that happen later, on a machine with Kyle's developer account.
+#
+# TEMPORARY MATRIX (Dec 2026): the single-runner baselines never executed —
+# macos-15 arm64 jobs died in GitHub's capacity queue, and plain macos-14
+# resolved to 'macos-14-arm64-us-default', which is not supported for this
+# account. The matrix below races the remaining runner pools in parallel;
+# whichever leg actually runs gives us the baseline. Collapse this back to
+# a single runner once a working pool is identified.
 name: iOS Tests
 
 on:
@@ -13,9 +20,19 @@ on:
 
 jobs:
   test:
-    name: xcodebuild test (PediDosing)
-    runs-on: macos-14
+    name: xcodebuild test (PediDosing) (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            simulator: iPhone 16
+          - os: macos-14-large
+            simulator: iPhone 15
+          - os: macos-13
+            simulator: iPhone 15
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
@@ -32,7 +49,7 @@ jobs:
           xcodebuild test \
             -project PediDosing/PediDosing.xcodeproj \
             -scheme PediDosing \
-            -destination 'platform=iOS Simulator,name=iPhone 15' \
+            -destination 'platform=iOS Simulator,name=${{ matrix.simulator }}' \
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             | tee xcodebuild-test.log
@@ -41,7 +58,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-${{ matrix.os }}
           path: |
             TestResults.xcresult
             xcodebuild-test.log
