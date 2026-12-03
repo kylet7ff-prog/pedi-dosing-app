@@ -28,4 +28,20 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(listExists)
         XCTAssertTrue(app.staticTexts["Guide: FIXTURE-0 — 1970-01-01"].exists)
     }
+
+    // Task 3.2: the fixture colors are listed smallest to largest.
+    @MainActor
+    func testColorsListedSmallestToLargest() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let testred = app.staticTexts["Testred"]
+        let testblue = app.staticTexts["Testblue"]
+        let testgreen = app.staticTexts["Testgreen"]
+        XCTAssertTrue(testred.waitForExistence(timeout: 5))
+        XCTAssertTrue(testblue.exists)
+        XCTAssertTrue(testgreen.exists)
+        XCTAssertLessThan(testred.frame.minY, testblue.frame.minY)
+        XCTAssertLessThan(testblue.frame.minY, testgreen.frame.minY)
+    }
 }
