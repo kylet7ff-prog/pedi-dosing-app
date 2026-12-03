@@ -1,0 +1,336 @@
+# Implementation Plan — Pediatric Dosing App (PediTape, Contra Costa LEMSA)
+
+**Goal (one sentence):** Build an offline-first iPhone/iPad SwiftUI app that puts the Contra Costa LEMSA pediatric dosing guide one tap away — PediTape color → medication → dose and mL — with a cardiac arrest view, a per-call intervention log, and NEMSIS XML export to ImageTrend.
+
+**Design spec it implements:** `docs/design.md` (approved by Kyle 2026-12-03).
+
+**Architecture summary:** Native SwiftUI, one codebase for iPhone and iPad. Three clean layers so the data can later port to Android: (1) **Data** — the dosing guide as a versioned JSON document, bundled with the app and replaceable by a downloaded update; models are pure `Codable` structs with no UI dependencies. (2) **Services** — guide loading/validation/update-check, per-call log persistence (Codable JSON files in Application Support), NEMSIS XML export. (3) **Views** — SwiftUI screens that read only from the services. All core function works offline; the network is touched only by the guide update check.
+
+**Tech stack:** Swift, SwiftUI, XCTest/XCUITest, Foundation only (no third-party dependencies in v1). Persistence: Codable JSON files (no Core Data / SwiftData — keeps the log format inspectable and the export path simple).
+
+## Project-wide constraints (exact values from the design)
+
+- Devices: iPhone **and** iPad (`TARGETED_DEVICE_FAMILY = 1,2`).
+- Deployment target: **iOS 17.0** (Planner's pick per design: current `NavigationStack`, `Observable`, and share-sheet APIs without compatibility shims).
+- Bundle ID: **TBD — Kyle/Shipmaster decision.** Project setup uses the placeholder `com.example.pedidosing`; it must be replaced before any signing, TestFlight, or App Store step. No task in this plan signs or submits anything.
+- Capabilities: **none** beyond outbound networking for the update check. No push notifications, no Sign in with Apple, no HealthKit, no location, no camera, no background modes.
+- Accounts / sign-in: **none**. Permissions requested from the user: **none**.
+- Naming: **"PediTape" only — the word "Broselow" must not appear** in code, UI copy, or file names.
+- **No equipment sizes** anywhere (no ET tube / blade / IV size data or UI).
+- **Cardiac arrest button position is a hard requirement:** after a color is selected, the red CARDIAC ARREST button is the **first element at the TOP of the medication list screen**, above every medication row. Kyle emphasized this twice. A UI test (Task 3.3) locks this in.
+- Offline: every screen, the log, and the export must work with zero connectivity. The update check must never block, delay, or gate the dosing UI.
+- Dosing data: comes **only** from `pedi-dosing-guide/` (LEMSA extraction, in progress). **No task in this plan invents, computes, rounds, or fills in a dose, concentration, volume, or joule value.** Development and tests use a clearly synthetic fixture (Task 1.2). Real data enters only through the Phase 7 verification gate.
+- The app always displays the guide version/date of the data it is showing (design constraint).
+- One-handed, gloved use: large tap targets (minimum 56 pt rows/buttons), high contrast, no navigation deeper than Home → Color → Medication.
+- One log per call; past logs reviewable and deletable on-device; nothing leaves the device except via the user-initiated share sheet.
+
+## Environment status — read before starting (Planner, 2026-12-03)
+
+- This plan was written on a **Linux machine with no Xcode, no `xcodebuild`, no Swift toolchain**. Tasks tagged **[MAC]** run on a **cloud Mac** (Kyle's home Mac is unavailable until Sun Dec 6, 2026) — see "Build environment — cloud Mac" below. That includes **every** compile, test run, and simulator step.
+- **The clean test baseline has NOT been run.** Per SPA rules, no feature building starts until Task 0.3 passes on a Mac. The baseline result must be recorded in this file (test count + date) when it runs.
+- Repo and worktree are already set up (see "Workspace" at the end). The Xcode project itself does **not** exist yet — creating it is Task 0.1 [MAC].
+- **Missing input — SPA Designer specs do not exist yet.** The design names contracosta.ca.gov as the theme source, but no palette/layout specs have been delivered, and `pedi-dosing-guide/defib-nemsis-crosscheck.md` §5 flags that "based on the Contra Costa County website" is ambiguous (contracosta.ca.gov vs ccHealth.org vs the ConFire livery used on Kyle's Morning Brief Dashboard) with no official hex palette found. Phase 6 is gated on Designer specs; do not invent hex codes.
+- **Dosing data is incomplete and partly unverified** (see Phase 7 gates). Known blockers from `pedi-dosing-guide/_WORKING_NOTES.md`: current-guide (Oct 2026) defibrillation energies are scrambled/unmappable in the Atlas parse; amiodarone absolute per-color doses were not retrieved (rate-limited); dextrose values above Blue are not shown in the current guide parse; cardioversion values conflict between sources. **None of these may be resolved by inference in code or data.**
+
+## File map (each file, one responsibility)
+
+App target `PediDosing/`:
+
+| File | Responsibility |
+|---|---|
+| `App/PediDosingApp.swift` | App entry point; constructs stores and injects them into the environment. Nothing else. |
+| `Models/GuideModels.swift` | `Codable` types for the guide document: `GuideDocument`, `ColorBand`, `Medication`, `MedicationDose`, `DefibSettings`. No logic beyond decoding helpers. |
+| `Models/LogModels.swift` | `Codable` types for the log: `CallLog`, `InterventionRecord`. |
+| `Data/GuideStore.swift` | Owns the currently active `GuideDocument`: loads bundled guide at launch, swaps in a validated downloaded guide, exposes `guideVersion` for display. |
+| `Data/GuideValidator.swift` | Validates a decoded guide (structure and internal consistency only — never clinical plausibility): every dose references a known color; every color has a weight range; version/date present. |
+| `Data/GuideUpdateService.swift` | Checks the guide source for a newer version when online; downloads, validates, and hands off to `GuideStore`. Never blocks UI. |
+| `Services/LogStore.swift` | Creates, loads, appends to, lists, and deletes per-call logs as JSON files in Application Support. |
+| `Services/NEMSISExporter.swift` | Builds the NEMSIS 3.5 XML document for one `CallLog`. |
+| `Services/TimelineExporter.swift` | Builds the human-readable plain-text timeline of one `CallLog` (share fallback — see Task 5.3 flag). |
+| `Views/HomeColorListView.swift` | First screen: all PediTape colors with weight ranges, smallest → largest. |
+| `Views/ColorDetailView.swift` | One color: CARDIAC ARREST button pinned at top, then the medication list for that color. |
+| `Views/MedicationDetailView.swift` | One medication for one color: dose, concentration, mL to draw up, guide notes verbatim, record button. |
+| `Views/CardiacArrestView.swift` | One color: arrest medications and defibrillation joule settings for that color, each with a record button. |
+| `Views/CallLogView.swift` | The active call's recorded interventions, in time order, with export actions. |
+| `Views/PastLogsView.swift` | List of past call logs; open, export, or delete each. |
+| `Views/Theme.swift` | Color/typography tokens. Populated only from SPA Designer specs (Phase 6); before that, system colors only. |
+| `Resources/guide-bundled.json` | The bundled guide document. Until Phase 7 this holds the synthetic fixture structure with **no clinical values** (see Task 1.2). |
+
+Test targets:
+
+| File | Responsibility |
+|---|---|
+| `PediDosingTests/GuideValidatorTests.swift` | Validator accept/reject cases on synthetic fixtures. |
+| `PediDosingTests/GuideStoreTests.swift` | Bundled load, validated-swap, corrupt-update rejection (keeps last known). |
+| `PediDosingTests/GuideUpdateServiceTests.swift` | Update check with a stubbed source: newer/same/unreachable/malformed. |
+| `PediDosingTests/LogStoreTests.swift` | Create/append/list/delete logs; one log per call. |
+| `PediDosingTests/NEMSISExporterTests.swift` | XML structure and field mapping for a synthetic log. |
+| `PediDosingUITests/FlowUITests.swift` | End-to-end: color → arrest button is first element → record → appears in log. |
+
+---
+
+## Build environment — cloud Mac (decided 2026-12-03)
+
+Kyle has a Mac at home but cannot access it until **Sunday Dec 6, 2026**. Until then, **every [MAC] step in this plan runs on a cloud Mac**. Nothing below is signed up for or paid for by this plan — choosing and provisioning one is Kyle's call, handed to SPA Shipmaster when the build starts.
+
+| Option | What it would need | Notes |
+|---|---|---|
+| **GitHub Actions, macOS runners** | A GitHub repo (private is fine) holding this project; a workflow file that runs `xcodebuild test`. Free minutes cover public repos; private-repo macOS minutes are billed per minute. | Headless: unit + UI tests run on a simulator without a desktop. No code signing needed until distribution. Fastest path to the Task 0.3 baseline. |
+| **Xcode Cloud** | Apple Developer Program membership ($99/yr, under Kyle's Apple ID); the Xcode project connected to a Git repo Xcode Cloud can read. Includes a monthly compute allowance with membership. | Apple's own CI; good fit once the Developer account exists (needed for the App Store anyway). Setup happens inside Xcode on a Mac or via App Store Connect. |
+| **Rented cloud Mac** (e.g. MacinCloud, MacStadium, AWS EC2 Mac) | A paid rental/subscription (Kyle's payment decision); remote-desktop or SSH access; Xcode installed on the instance. | Full interactive Xcode — best for simulator work and debugging UI. Monthly cost while rented; nothing to buy for a one-off baseline if GitHub Actions suffices. |
+| **Kyle's home Mac** (from Sun Dec 6, 2026) | Kyle at the machine, or remote access he sets up. | Zero cost; the natural home for signing/TestFlight later. Cloud is only the bridge until Dec 6. |
+
+Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and all test runs now**; revisit Xcode Cloud when the Apple Developer account exists.
+
+---
+
+## Phase 0 — Project setup and clean baseline [MAC — cloud]
+
+### Task 0.1: Create the Xcode project
+- **Files:** create `PediDosing/PediDosing.xcodeproj`, `PediDosing/App/PediDosingApp.swift` (default template), `PediDosingTests/`, `PediDosingUITests/` (default templates), all inside the worktree (see Workspace).
+- **Interfaces:** app target `PediDosing`; test targets `PediDosingTests`, `PediDosingUITests`.
+- [ ] In Xcode: New Project → App, Product Name `PediDosing`, Interface **SwiftUI**, Language **Swift**, storage **None**; include unit + UI tests.
+- [ ] Confirm the template app builds and runs in the simulator (`xcodebuild build` succeeds).
+- [ ] Commit: `PediDosing/PediDosing.xcodeproj`, `PediDosing/App/PediDosingApp.swift`, template test files — message `chore: create Xcode project (SwiftUI, iOS 17)`.
+
+### Task 0.2: Configure project settings to the design constraints
+- **Files:** modify `PediDosing/PediDosing.xcodeproj/project.pbxproj` (via Xcode settings UI, not by hand).
+- **Exact values:** `IPHONEOS_DEPLOYMENT_TARGET = 17.0`; `TARGETED_DEVICE_FAMILY = 1,2`; `PRODUCT_BUNDLE_IDENTIFIER = com.example.pedidosing` (**placeholder — replace before signing**); capabilities: **none** enabled; no background modes; no entitlements file.
+- [ ] Apply the values above in Xcode.
+- [ ] Verify: `xcodebuild -showBuildSettings` shows the three values exactly.
+- [ ] Commit: `PediDosing/PediDosing.xcodeproj/project.pbxproj` — message `chore: set iOS 17, iPhone+iPad, placeholder bundle ID, no capabilities`.
+
+### Task 0.3: Establish and record the clean test baseline — GATE
+- **Files:** modify this plan (record result below); no code changes.
+- [ ] Run `xcodebuild test` (cloud Mac) on the unmodified template project.
+- [ ] Record here: date, runner (which cloud Mac option), test count, pass/fail. **Baseline result: NOT RUN YET (no Mac available at planning time).**
+- [ ] If the baseline fails: stop, report failures to Muse, do not start Phase 1.
+- [ ] Commit: this plan file — message `docs: record clean test baseline`.
+
+**No Phase 1+ task starts until Task 0.3 shows a passing baseline.**
+
+---
+
+## Phase 1 — Dosing data model and bundled loader
+
+### Task 1.1: Guide data models
+- **Files:** create `PediDosing/Models/GuideModels.swift`; create `PediDosingTests/GuideValidatorTests.swift` (decoding cases live here until Task 1.3).
+- **Interfaces:**
+  - `struct GuideDocument: Codable, Equatable { let guideVersion: String; let guideDate: String; let colors: [ColorBand]; let medications: [Medication] }`
+  - `struct ColorBand: Codable, Equatable { let colorName: String; let minWeightKg: Double; let maxWeightKg: Double; let representativeWeightKg: Double }`
+  - `struct Medication: Codable, Equatable { let name: String; let indication: String; let concentration: String; let doses: [MedicationDose]; let notes: String? }`
+  - `struct MedicationDose: Codable, Equatable { let colorName: String; let doseText: String; let volumeText: String?; let isCardiacArrest: Bool }` — dose and volume are **display text copied verbatim from the verified guide data**, never numbers the app computes.
+  - `struct DefibSettings: Codable, Equatable { let colorName: String; let firstShockText: String; let subsequentShockText: String }` — held on `GuideDocument` as `defib: [DefibSettings]`; populated **only** from verified data (Phase 7).
+- [ ] Write failing test `testGuideDocumentDecodesFixture` (decodes the Task 1.2 fixture; asserts color count and field values of the synthetic fixture).
+- [ ] Run test — expect failure (types don't exist). [MAC]
+- [ ] Implement the structs above.
+- [ ] Run test — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: guide data models`.
+
+### Task 1.2: Synthetic test fixture (NO clinical values)
+- **Files:** create `PediDosing/Resources/guide-bundled.json`; add a copy to `PediDosingTests/Fixtures/guide-fixture.json`.
+- **Rule:** fixture colors/medications are **invented placeholders** (e.g. color "Testcolor", medication "Testmed") with round fake numbers, so no test or screenshot can ever be mistaken for real dosing data. Real guide data arrives only in Phase 7.
+- [ ] Write the fixture JSON matching the Task 1.1 schema, with `guideVersion: "FIXTURE-0"` and `guideDate: "1970-01-01"`.
+- [ ] Verify: JSON parses (`python3 -m json.tool` or Xcode decode test from Task 1.1).
+- [ ] Commit: both files — message `test: synthetic guide fixture (no clinical values)`.
+
+### Task 1.3: Guide validator
+- **Files:** create `PediDosing/Data/GuideValidator.swift`; extend `PediDosingTests/GuideValidatorTests.swift`.
+- **Interfaces:** `enum GuideValidationError: Error, Equatable { case emptyColors, missingVersion, unknownColor(String), duplicateColor(String) }`; `struct GuideValidator { func validate(_ guide: GuideDocument) throws }`.
+- **Checks (structure only, never clinical):** colors non-empty; version and date non-empty; every `MedicationDose.colorName` and `DefibSettings.colorName` exists in `colors`; no duplicate color names; colors sorted by `representativeWeightKg` ascending.
+- [ ] Write failing tests: `testValidatorRejectsUnknownColor`, `testValidatorRejectsMissingVersion`, `testValidatorAcceptsFixture`.
+- [ ] Run — expect failures. [MAC] Implement `GuideValidator`. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: guide structural validator`.
+
+### Task 1.4: Guide store (bundled load + safe swap)
+- **Files:** create `PediDosing/Data/GuideStore.swift`; create `PediDosingTests/GuideStoreTests.swift`.
+- **Interfaces:** `@Observable final class GuideStore { private(set) var current: GuideDocument; var guideVersion: String { current.guideVersion }; var guideDate: String { current.guideDate }; init(bundle: Bundle = .main, storageURL: URL); func loadBundled() throws; func replaceIfValid(_ candidate: GuideDocument) -> Bool }` — `replaceIfValid` validates, persists the candidate to `storageURL`, and swaps `current` only on success; on any failure it returns `false` and keeps the last known guide.
+- [ ] Write failing tests: `testLoadsBundledFixture`, `testReplaceIfValidSwapsGuide`, `testReplaceIfValidRejectsInvalidAndKeepsCurrent`.
+- [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: guide store with validated swap`.
+
+---
+
+## Phase 2 — Guide update check (network only here)
+
+### Task 2.1: Decide how a new LEMSA guide version is detected — investigation, no code
+- **Files:** create `docs/guide-update-source.md` (findings + decision).
+- **Known risk (design):** LEMSA may publish only a PDF with no machine-readable feed or version marker; the readable parse currently comes via EMS Protocol Atlas / Acid Remap (see `pedi-dosing-guide/_WORKING_NOTES.md`).
+- [ ] Check, in order: (a) does the LEMSA/Acid Remap source expose a version or revision date the app can poll? (b) if not, can the app poll a small hosted JSON (maintained by us) that carries `guideVersion` + the guide document?
+- [ ] Write the chosen mechanism, the exact URL(s), and the fallback into `docs/guide-update-source.md`. **If neither works, stop and report to Muse — do not invent a mechanism.**
+- [ ] Commit: `docs/guide-update-source.md` — message `docs: guide update detection decision`.
+
+### Task 2.2: Update service against a stubbed source
+- **Files:** create `PediDosing/Data/GuideUpdateService.swift`; create `PediDosingTests/GuideUpdateServiceTests.swift`.
+- **Interfaces:** `protocol GuideSource { func fetchLatest() async throws -> GuideDocument }`; `struct GuideUpdateService { let source: GuideSource; let store: GuideStore; func checkForUpdate() async -> UpdateOutcome }`; `enum UpdateOutcome: Equatable { case upToDate, updated(toVersion: String), unavailable, invalidData }`.
+- [ ] Write failing tests with a stub `GuideSource`: `testNewerVersionUpdates`, `testSameVersionIsUpToDate`, `testUnreachableSourceIsUnavailable`, `testMalformedUpdateIsInvalidDataAndKeepsCurrent`.
+- [ ] Run — expect failures. [MAC] Implement (real source conforms to `GuideSource` per Task 2.1's decision; tests use the stub only). Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: guide update service`.
+
+### Task 2.3: Update check never blocks the app
+- **Files:** modify `PediDosing/App/PediDosingApp.swift`; extend `PediDosingTests/GuideUpdateServiceTests.swift`.
+- [ ] Write failing test `testCheckForUpdateCompletesWithHangingSource` (stub source that never returns within a test timeout → outcome `.unavailable`, `store.current` unchanged).
+- [ ] Run — expect failure. [MAC] Implement: fire the check in a detached `Task` at launch; UI reads only `GuideStore`. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: launch-time update check, non-blocking`.
+
+---
+
+## Phase 3 — Core UI (fixture data only until Phase 7)
+
+### Task 3.1: App shell, navigation, guide version footer
+- **Files:** modify `PediDosing/App/PediDosingApp.swift`; create `PediDosing/Views/HomeColorListView.swift` (placeholder body in this task).
+- **Interfaces:** `WindowGroup { HomeColorListView().environment(guideStore).environment(logStore) }` — `logStore` is created in Task 4.1; until then inject `GuideStore` only and add `LogStore` in Task 4.1's commit.
+- [ ] Write failing UI test `testAppLaunchesToColorList` in `PediDosingUITests/FlowUITests.swift` (app launches; a list exists). [MAC]
+- [ ] Run — expect failure. [MAC] Implement shell: `NavigationStack` rooted at `HomeColorListView`; footer text `Guide: \(guideStore.guideVersion) — \(guideStore.guideDate)` visible on the home screen. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: app shell with guide version footer`.
+
+### Task 3.2: Home — PediTape color list
+- **Files:** modify `PediDosing/Views/HomeColorListView.swift`; extend `PediDosingUITests/FlowUITests.swift`.
+- **Behavior:** one row per `ColorBand`, sorted smallest → largest by `representativeWeightKg`; row shows color name and weight range text `"\(Int(min))–\(Int(max)) kg"`; row background tinted with the band's color (system color mapping by name; exact theme waits for Phase 6); minimum row height 56 pt; tapping a row navigates to `ColorDetailView(color:)`.
+- [ ] Write failing UI test `testColorsListedSmallestToLargest` (fixture has ≥3 colors; assert first row is the smallest fixture color).
+- [ ] Run — expect failure. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: home PediTape color list`.
+
+### Task 3.3: Color detail — CARDIAC ARREST button at the TOP, then medications
+- **Files:** create `PediDosing/Views/ColorDetailView.swift`; extend `PediDosingUITests/FlowUITests.swift`.
+- **Interfaces:** `struct ColorDetailView: View { let color: ColorBand; @Environment(GuideStore.self) private var guideStore }`.
+- **Behavior (hard requirement):** the **first element** in the view is a full-width red button labeled `CARDIAC ARREST` (accessibility identifier `cardiacArrestButton`), navigating to `CardiacArrestView(color:)`. **Below it**, the medication list: every `Medication` that has a `MedicationDose` for this color, in guide order; tapping navigates to `MedicationDetailView(medication:color:)`.
+- [ ] Write failing UI test `testCardiacArrestButtonIsFirstElementOnColorScreen`: open the first fixture color; assert `cardiacArrestButton` exists and its frame's `minY` is above the first medication row's `minY`.
+- [ ] Run — expect failure. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: color detail with cardiac arrest button at top`.
+
+### Task 3.4: Medication detail — dose, mL, notes, record button
+- **Files:** create `PediDosing/Views/MedicationDetailView.swift`; extend `PediDosingUITests/FlowUITests.swift`.
+- **Interfaces:** `struct MedicationDetailView: View { let medication: Medication; let color: ColorBand }`.
+- **Behavior:** shows, for this color's `MedicationDose`: dose text (largest font on screen), volume text ("draw up …") when present, `medication.concentration`, and `medication.notes` verbatim when present. A `RECORD` button (identifier `recordDoseButton`) — wired in Task 4.2; in this task it renders disabled.
+- [ ] Write failing UI test `testMedicationDetailShowsDoseAndVolume` (fixture values appear).
+- [ ] Run — expect failure. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: medication detail (dose, volume, notes)`.
+
+### Task 3.5: Cardiac arrest view — arrest meds + defib joules for the color
+- **Files:** create `PediDosing/Views/CardiacArrestView.swift`; extend `PediDosingUITests/FlowUITests.swift`.
+- **Interfaces:** `struct CardiacArrestView: View { let color: ColorBand; @Environment(GuideStore.self) private var guideStore }`.
+- **Behavior:** lists every `MedicationDose` with `isCardiacArrest == true` for this color (dose + volume, same typography as Task 3.4), each with a record button (wired in Task 4.2). Below the medications, a **Defibrillation** section showing this color's `DefibSettings` (first shock, subsequent shocks) with a record button per shock (Task 4.4). **If `guide.defib` has no entry for the color, the Defibrillation section is omitted entirely — never show placeholder joules.**
+- [ ] Write failing UI tests: `testArrestViewShowsOnlyArrestMedications`, `testArrestViewOmitsDefibSectionWhenNoVerifiedData`.
+- [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: cardiac arrest view (meds + defib when verified)`.
+
+---
+
+## Phase 4 — Per-call intervention log
+
+### Task 4.1: Log models and store
+- **Files:** create `PediDosing/Models/LogModels.swift`; create `PediDosing/Services/LogStore.swift`; create `PediDosingTests/LogStoreTests.swift`.
+- **Interfaces:**
+  - `struct InterventionRecord: Codable, Equatable, Identifiable { let id: UUID; let timestamp: Date; let kind: Kind; let colorName: String; let medicationName: String?; let doseText: String; let volumeText: String?; let joulesText: String? }`; `enum Kind: String, Codable { case medication, defibrillation }`.
+  - `struct CallLog: Codable, Equatable, Identifiable { let id: UUID; let startedAt: Date; var records: [InterventionRecord] }`.
+  - `@Observable final class LogStore { private(set) var currentLog: CallLog?; init(directory: URL); func startNewCall() -> CallLog; func append(_ record: InterventionRecord) throws; func allLogs() throws -> [CallLog]; func deleteLog(id: UUID) throws }` — one JSON file per log in `directory`; `append` writes through to disk immediately (a crash mid-call must not lose recorded interventions).
+- [ ] Write failing tests: `testStartNewCallCreatesEmptyLog`, `testAppendPersistsRecord`, `testDeleteRemovesLog`, `testLogsAreSeparatePerCall`.
+- [ ] Run — expect failures. [MAC] Implement; also inject `LogStore` in `PediDosingApp.swift` (deferred from Task 3.1). Run — expect pass. [MAC]
+- [ ] Commit: all four files — message `feat: per-call intervention log store`.
+
+### Task 4.2: Record buttons record dose + exact time
+- **Files:** modify `PediDosing/Views/MedicationDetailView.swift`; modify `PediDosing/Views/CardiacArrestView.swift`; extend `PediDosingUITests/FlowUITests.swift`.
+- **Behavior:** tapping `recordDoseButton` appends an `InterventionRecord(kind: .medication, timestamp: Date(), dose/volume copied from the displayed `MedicationDose`)` to the current log — starting a new call log first if none is active — and shows a brief confirmation with the recorded time. One tap = one record; repeated taps record repeated doses (e.g. repeat epinephrine) — **no deduplication, no confirmation dialog** (gloves, under pressure).
+- [ ] Write failing UI test `testRecordButtonAddsRecordToCurrentLog`.
+- [ ] Run — expect failure. [MAC] Implement in both views. Run — expect pass. [MAC]
+- [ ] Commit: all three files — message `feat: one-tap dose recording with timestamp`.
+
+### Task 4.3: View current log, past logs, start new call, delete
+- **Files:** create `PediDosing/Views/CallLogView.swift`; create `PediDosing/Views/PastLogsView.swift`; modify `PediDosing/Views/HomeColorListView.swift` (toolbar links); extend `PediDosingUITests/FlowUITests.swift`.
+- **Behavior:** home toolbar: `Current Call` (record count badge) → `CallLogView` (records in time order: time, medication/shock, dose, volume/joules); `Past Calls` → `PastLogsView`. `CallLogView` has `Start New Call` (ends the current log; it remains in past logs) and each past log can be deleted (swipe-to-delete with confirmation — deletion is the only destructive action and the only one that confirms).
+- [ ] Write failing UI tests: `testRecordedDoseAppearsInCurrentCallLog`, `testStartNewCallKeepsOldLogInPastCalls`.
+- [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: all four files — message `feat: call log views and log management`.
+
+### Task 4.4: Record defibrillation shocks
+- **Files:** modify `PediDosing/Views/CardiacArrestView.swift`; modify `PediDosing/Views/CallLogView.swift`; extend `PediDosingUITests/FlowUITests.swift`.
+- **Behavior:** each defib record button appends `InterventionRecord(kind: .defibrillation, joulesText: <the displayed shock text>)` with the exact tap time; `CallLogView` renders defib records distinctly (⚡ + joules + time). Buttons exist only where verified `DefibSettings` are displayed (Task 3.5 rule — no data, no button).
+- [ ] Write failing UI test `testRecordShockAddsDefibRecord` (uses fixture defib data).
+- [ ] Run — expect failure. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: all three files — message `feat: record defibrillation shocks in call log`.
+
+---
+
+## Phase 5 — NEMSIS XML export for ImageTrend
+
+### Task 5.1: NEMSIS 3.5 XML exporter
+- **Files:** create `PediDosing/Services/NEMSISExporter.swift`; create `PediDosingTests/NEMSISExporterTests.swift`.
+- **Interfaces:** `struct NEMSISExporter { func xml(for log: CallLog) -> String }`.
+- **Field mapping** (from `pedi-dosing-guide/defib-nemsis-crosscheck.md` §4, NEMSIS 3.5): per medication record → `eMedications.01` timestamp, `eMedications.03` medication (coded value — mapping from guide medication names to the NEMSIS coded list is a lookup table in this file, filled only for medications in the verified guide), `eMedications.05` dosage, `eMedications.06` dosage units; per defib record → `eProcedures.01` timestamp, `eProcedures.03` procedure code. Log context: color/weight band and `eProtocols.01` as in the crosscheck. **Joules representation is NOT decided** (crosscheck §4: no obvious dedicated element) — the exporter takes a `joulesEncoding` parameter set by Task 5.2's outcome; until then it emits joules in the procedure comment field and the test asserts exactly that, so the open question is visible in code, not hidden.
+- [ ] Write failing tests: `testExporterEmitsWellFormedXML` (parses with `XMLParser`), `testMedicationRecordMapsToEMedications`, `testDefibRecordMapsToEProcedures`, `testTimestampsAreISO8601WithTimezone`.
+- [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: both files — message `feat: NEMSIS 3.5 XML exporter`.
+
+### Task 5.2: Verify the export against ImageTrend — external gate, no code
+- **Files:** create `docs/imagetrend-import-verification.md`.
+- [ ] With the agency / ImageTrend admin, confirm: (a) Contra Costa's ImageTrend Elite accepts a standalone NEMSIS XML import from an app (vs. vendor API integration or manual entry only); (b) what incident context the file must carry to attach to a PCR; (c) how defibrillation joules are represented. Record answers verbatim in the file.
+- [ ] If standalone import is **not** accepted: stop, report to Muse with the admin's answer — Task 5.3's fallback becomes the primary export and the design needs Kyle's decision before more export work.
+- [ ] Commit: the verification file — message `docs: ImageTrend import verification`.
+
+### Task 5.3: Share-sheet export (+ readable timeline fallback)
+- **Files:** create `PediDosing/Services/TimelineExporter.swift`; modify `PediDosing/Views/CallLogView.swift`; modify `PediDosing/Views/PastLogsView.swift`; create `PediDosingTests/TimelineExporterTests.swift`.
+- **Interfaces:** `struct TimelineExporter { func text(for log: CallLog) -> String }` — one line per record: `HH:mm:ss — <medication> <dose> (<volume>)` / `HH:mm:ss — Defibrillation <joules>`.
+- **Behavior:** `Export NEMSIS XML` and `Export Timeline` buttons on both log views, each writing a temp file and presenting the iOS share sheet (`ShareLink`). Fully offline. *Flag: the timeline fallback comes from the crosscheck recommendation, not the design doc — it is cheap insurance if Task 5.2 fails, and Kyle can cut it at plan review.*
+- [ ] Write failing tests: `testTimelineTextFormatsRecordsInOrder` + UI test `testExportButtonsPresentOnLogView`.
+- [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: all five files — message `feat: share-sheet export (NEMSIS XML + timeline)`.
+
+---
+
+## Phase 6 — Theme and accessibility — GATED on SPA Designer specs
+
+**Gate:** Phase 6 does not start until SPA Designer delivers specs (layouts, palette with exact values, typography). The theme source ambiguity (contracosta.ca.gov vs ccHealth.org vs ConFire livery — crosscheck §5) must be resolved by Kyle/Designer first. **Do not invent hex codes.**
+
+### Task 6.1: Theme tokens from Designer specs
+- **Files:** modify `PediDosing/Views/Theme.swift`; modify the five view files to consume tokens.
+- [ ] Transcribe the spec's colors/fonts into `Theme` tokens verbatim (cite spec section in a comment per token).
+- [ ] Verify: build + UI tests still pass [MAC]; screenshot pass on iPhone + iPad simulators against the spec.
+- [ ] Commit: all modified files — message `feat: apply Designer theme`.
+
+### Task 6.2: Accessibility and gloved-use pass
+- **Files:** modify view files as needed; extend `PediDosingUITests/FlowUITests.swift`.
+- **Checks:** every interactive element ≥ 56 pt; Dynamic Type up to `.accessibility3` without truncation of dose/volume text; contrast of dose text against its background meets WCAG AA for large text; VoiceOver labels on `cardiacArrestButton`, `recordDoseButton`, and every color row; the arrest button remains first at all text sizes.
+- [ ] Write failing UI test `testArrestButtonFirstAtLargestTextSize`.
+- [ ] Run — expect failure where the layout breaks. [MAC] Fix. Run — expect pass. [MAC]
+- [ ] Commit: modified files — message `feat: accessibility and gloved-use pass`.
+
+---
+
+## Phase 7 — Verified LEMSA data drop-in and ship readiness — GATED on data verification
+
+**Gates (all three required):** (1) the extraction in `pedi-dosing-guide/` is complete — final markdown + JSON delivered; (2) every value in it is verified against the **current (Oct 2026)** LEMSA guide — 2013-manual values are historical only and never ship as current; (3) Kyle has reviewed the final data (design constraint). Known open items that must be closed before this phase: current-guide defibrillation energies mapped per color; amiodarone absolute per-color doses; dextrose values above Blue; cardioversion (in the design? — design says defibrillation only; cardioversion is **out** unless Kyle adds it).
+
+### Task 7.1: Replace the fixture with the verified guide JSON
+- **Files:** replace `PediDosing/Resources/guide-bundled.json` with the verified document (same schema as Task 1.1); keep the fixture only under `PediDosingTests/Fixtures/`.
+- [ ] Run `GuideValidator` against the real document (unit test with the real file) — must pass. [MAC]
+- [ ] Spot-check in the simulator: every color from the guide appears on Home in order; guide version/date footer matches the source document.
+- [ ] Commit: `PediDosing/Resources/guide-bundled.json` — message `data: verified LEMSA pediatric dosing guide (Oct 2026)`.
+
+### Task 7.2: Kyle's clinical data review — sign-off gate, no code
+- **Files:** create `docs/data-review-signoff.md`.
+- [ ] Walk Kyle through the in-app data color by color against the LEMSA source; record his sign-off (or corrections) in the file. Corrections go back to `pedi-dosing-guide/`, never edited in the app JSON directly.
+- [ ] Commit: the sign-off file — message `docs: Kyle data review sign-off`.
+
+### Task 7.3: Full regression and offline end-to-end
+- **Files:** none (test runs + this plan's record).
+- [ ] Full `xcodebuild test` on the cloud Mac — all suites pass; record count here. [MAC]
+- [ ] Simulator in airplane mode (network link condition = offline): launch → color → arrest view → record med + shock → export both formats — all succeed with no connectivity.
+- [ ] After Dec 6, repeat the offline pass on a physical iPhone and iPad on Kyle's home Mac before any TestFlight step (Shipmaster).
+- [ ] Commit: this plan file — message `docs: record final regression results`.
+
+---
+
+## Workspace (set up by SPA Planner, 2026-12-03)
+
+- Repo root: `~/workspace/spa-ios-app/` (git, branch `main`) — holds `SPA-OUTLINE.md`, `docs/` (design + this plan), `pedi-dosing-guide/` (data extraction in progress).
+- Feature branch: `feature/pedi-dosing-app`; linked worktree: `~/workspace/spa-ios-app/.worktrees/pedi-dosing-app` (`.worktrees/` is in `.gitignore`). **All build work happens in the worktree.**
+- Xcode project: **not created** (no Xcode on this machine) — Task 0.1 creates it in the worktree on the cloud Mac.
+- Test baseline: **not run** — Task 0.3, gated.
+- Bundle ID: placeholder `com.example.pedidosing` (Task 0.2); real bundle ID is a Kyle/Shipmaster decision.
+- Deployment target: iOS 17.0. Devices: iPhone + iPad. Capabilities: none.
+
+## Handoff
+
+- **To Muse:** this plan is ready for review. Decisions needed from Kyle before building: (1) cloud Mac option (recommendation: GitHub Actions); (2) theme source for SPA Designer (contracosta.ca.gov vs ccHealth.org vs ConFire livery); (3) timeline-export fallback — keep or cut (Task 5.3 flag); (4) real bundle ID (can wait until Shipmaster).
+- **To SPA iOS Builder (after plan approval + Task 0.3 baseline passes):** work in the worktree above, tasks in order, no task out of order, no dosing values from anywhere except `pedi-dosing-guide/` via Phase 7.
