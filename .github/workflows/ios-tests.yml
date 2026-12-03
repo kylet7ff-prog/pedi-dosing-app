@@ -14,7 +14,7 @@ on:
 jobs:
   test:
     name: xcodebuild test (PediDosing)
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 60
     steps:
       - name: Check out the repo
@@ -32,7 +32,7 @@ jobs:
           xcodebuild test \
             -project PediDosing/PediDosing.xcodeproj \
             -scheme PediDosing \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination 'platform=iOS Simulator,name=iPhone 15' \
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             | tee xcodebuild-test.log
