@@ -110,6 +110,8 @@ Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and a
 
 **No Phase 1+ task starts until Task 0.3 shows a passing baseline.**
 
+> **Gate waiver (Kyle, 2026-12-03):** The Task 0.3 baseline gate is **waived for starting Phase 1 only**. CI (GitHub Actions) has repeatedly failed to acquire a free macOS runner — capacity and runner-configuration failures on GitHub's side, with zero steps executed — so Phase 1 building proceeds on Kyle's instruction and CI verifies when a runner frees up. The gate itself is **not** removed: the clean baseline must still pass before anything ships, and Phase 7 remains gated on verified data + Kyle's sign-off exactly as written.
+
 ---
 
 ## Phase 1 — Dosing data model and bundled loader
