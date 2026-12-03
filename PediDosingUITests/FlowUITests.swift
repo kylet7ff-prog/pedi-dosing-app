@@ -85,4 +85,47 @@ final class FlowUITests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(volume.exists)
     }
+
+    // Task 3.5: the arrest view for a color shows only that color's
+    // cardiac arrest medications — Testred's arrest medication in the
+    // fixture is Testdrug; Testmed's Testred dose is not an arrest dose
+    // and must not appear.
+    @MainActor
+    func testArrestViewShowsOnlyArrestMedications() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+        arrestButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Testdrug"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["5 mg (fake)"].exists)
+        XCTAssertFalse(app.staticTexts["Testmed"].exists)
+    }
+
+    // Task 3.5: when the guide has no defibrillation settings for a
+    // color (Testgreen in the fixture), the arrest view omits the
+    // Defibrillation section entirely — never placeholder joules.
+    @MainActor
+    func testArrestViewOmitsDefibSectionWhenNoVerifiedData() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let thirdColor = app.staticTexts["Testgreen"]
+        XCTAssertTrue(thirdColor.waitForExistence(timeout: 5))
+        thirdColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+        arrestButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Cardiac Arrest"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Defibrillation"].exists)
+        XCTAssertFalse(app.staticTexts["2 J (fake)"].exists)
+    }
 }

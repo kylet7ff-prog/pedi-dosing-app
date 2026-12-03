@@ -25,6 +25,7 @@
 		00AA00000000000000000070 /* HomeColorListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000060 /* HomeColorListView.swift */; };
 		00AA00000000000000000071 /* ColorDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000061 /* ColorDetailView.swift */; };
 		00AA00000000000000000072 /* MedicationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000062 /* MedicationDetailView.swift */; };
+		00AA00000000000000000073 /* CardiacArrestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000063 /* CardiacArrestView.swift */; };
 		00AA00000000000000000074 /* FlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000064 /* FlowUITests.swift */; };
 /* End PBXBuildFile section */
 
@@ -66,6 +67,7 @@
 		00AA00000000000000000060 /* HomeColorListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeColorListView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000061 /* ColorDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorDetailView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000062 /* MedicationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationDetailView.swift; sourceTree = "<group>"; };
+		00AA00000000000000000063 /* CardiacArrestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardiacArrestView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000064 /* FlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -167,6 +169,7 @@
 				00AA00000000000000000060 /* HomeColorListView.swift */,
 				00AA00000000000000000061 /* ColorDetailView.swift */,
 				00AA00000000000000000062 /* MedicationDetailView.swift */,
+				00AA00000000000000000063 /* CardiacArrestView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -350,6 +353,7 @@
 				00AA00000000000000000070 /* HomeColorListView.swift in Sources */,
 				00AA00000000000000000071 /* ColorDetailView.swift in Sources */,
 				00AA00000000000000000072 /* MedicationDetailView.swift in Sources */,
+				00AA00000000000000000073 /* CardiacArrestView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

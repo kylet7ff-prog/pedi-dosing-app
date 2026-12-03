@@ -6,8 +6,8 @@
 //  ARREST button is the first element at the top of this screen, above
 //  the medication list — it is pinned in the VStack before the List so
 //  it can never scroll away or render below a medication row. The
-//  button becomes a NavigationLink to CardiacArrestView in Task 3.5;
-//  medication rows navigate to MedicationDetailView (Task 3.4).
+//  button navigates to CardiacArrestView (Task 3.5); medication rows
+//  navigate to MedicationDetailView (Task 3.4).
 //
 
 import SwiftUI
@@ -20,8 +20,8 @@ struct ColorDetailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Button {
-                // Destination (CardiacArrestView) is wired in Task 3.5.
+            NavigationLink {
+                CardiacArrestView(color: color)
             } label: {
                 Text("CARDIAC ARREST")
                     .font(.title3)
