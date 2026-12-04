@@ -31,6 +31,7 @@ Navigation pattern: a single `NavigationStack` rooted at Home (design: no naviga
 - **Color detail** → tap CARDIAC ARREST → **Cardiac arrest**. Back returns to Color detail.
 - **Color detail** → tap a medication row → **Medication detail**. Back returns to Color detail.
 - No modals except: the iOS share sheet (exports, screens #5/#7 and the Past calls context menu) and the delete confirmation dialog (screen #6) — the app's only confirmation, because deletion is its only destructive action.
+- **Going back (Kyle's direction, 2026-12-03):** every pushed screen goes back up one layer two ways — the system back button, and the **native left-to-right edge swipe** (NavigationStack's interactive pop gesture): medication → its color screen, color screen → Home, arrest view → its color screen. This is a requirement, not a default to take for granted: no screen may hide the back button, install a custom gesture that competes with the edge swipe, or otherwise disable the interactive pop. (Confirmed in the Phase 6 audit: no view in the app does any of these.)
 
 ## 3. Palette tokens
 
@@ -157,6 +158,7 @@ Applies to the **Home screen header** (the app's front door, matching the previe
 ### 6.7 Medication buttons (Color detail) — Kyle's amendment
 - Each medication on Color detail is a **large selectable button**, not a plain list row: full-width `card` fill, 2 pt `line` border, corner radius 12, minimum height **64 pt**, the medication name in `medicationButton` type with a trailing chevron — it must read as a button you tap, because under pressure nobody should have to guess what is tappable.
 - The buttons sit in the list below the CARDIAC ARREST button with row separators hidden and spacing between them; navigation is unchanged (tap → Medication detail).
+- **Name only (Kyle's refinement, 2026-12-03):** a medication button shows the guide entry's **name and nothing else** — no dose, no mL, no concentration or indication lines on the color screen. Dose and volume live only on the medication's own page (§7.3). This loses no information: the guide's entry names already carry their distinguishing context (e.g. the two Epinephrine concentrations and the two Midazolam indications are separate named entries).
 
 ---
 
@@ -212,7 +214,7 @@ Layout language is SwiftUI. All screens: content clear of the status bar and hom
 
 - Same single `NavigationStack` and the same screens — no split view in v1 (one flow, learned once, identical on both devices; the design's depth limit matters more than using the wide canvas).
 - Home: the color list stays **single column** — the smallest → largest reading order is the content, and a grid would scramble it. Rows stretch full width; min height 56 still applies.
-- Detail screens (Medication detail, Cardiac arrest, logs): the text column is capped at **800 pt** wide and centered, so dose text and notes stay in a comfortable reading measure in landscape; the CARDIAC ARREST and RECORD buttons span that same column (never a narrow centered button).
+- Detail screens: **Medication detail's** text column is capped at **800 pt** wide and centered, so the hero volume, dose, and notes stay in a comfortable reading measure in landscape. The list-based screens (Cardiac arrest, call logs) keep full-width rows on iPad — their content is short label/value rows and full-width RECORD controls, not long-form text. (Designer refinement of this section's first draft, 2026-12-03.)
 - The branding header (§5) and chevron span the full width on iPad too.
 - All orientations the project already supports stay supported; nothing in the theme assumes portrait.
 
