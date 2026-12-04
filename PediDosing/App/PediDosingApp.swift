@@ -8,7 +8,8 @@
 //  can never block or delay the UI — the UI reads only GuideStore,
 //  injected into the environment here (Task 3.1). The per-call log
 //  store (Task 4.1, injected here as deferred from Task 3.1) is
-//  injected alongside it.
+//  injected alongside it, and its in-progress call is restored at
+//  launch so a relaunch mid-call resumes the same call (Task 4.5).
 //
 
 import SwiftUI
@@ -25,6 +26,7 @@ struct PediDosingApp: App {
         guideStore = store
 
         logStore = LogStore(directory: Self.logsDirectory())
+        logStore.restoreCurrentLog()
 
         let updateService = GuideUpdateService(source: RemoteGuideSource(), store: store)
         Task.detached {

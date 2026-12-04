@@ -36,6 +36,16 @@ final class LogStore {
         return log
     }
 
+    /// Resumes the in-progress call after a relaunch (Task 4.5): the
+    /// most recently started log on disk becomes current again, so a
+    /// call interrupted by a relaunch continues as the same call
+    /// instead of the next record silently starting a fresh one. No
+    /// logs on disk → no current call. Never throws; files that fail
+    /// to decode are skipped by `allLogs()` and cannot block this.
+    func restoreCurrentLog() {
+        currentLog = (try? allLogs())?.first
+    }
+
     /// Appends a record to the current call and writes the updated log
     /// through to disk before returning. Throws when no call is
     /// active — callers start one first (Task 4.2).

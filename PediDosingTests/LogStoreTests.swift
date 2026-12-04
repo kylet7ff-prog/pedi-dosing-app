@@ -104,4 +104,44 @@ final class LogStoreTests: XCTestCase {
         XCTAssertEqual(all.first { $0.id == first.id }?.records, [firstRecord])
         XCTAssertEqual(all.first { $0.id == second.id }?.records, [secondRecord])
     }
+
+    // Task 4.5: a relaunch mid-call resumes the in-progress call —
+    // its records are already on disk (appends write through), so a
+    // fresh store over the same directory restores it as current
+    // instead of the next record silently starting a new call.
+    func testRestoreCurrentLogResumesInProgressCall() throws {
+        let store = makeStore()
+        let log = store.startNewCall()
+        let record = makeRecord()
+        try store.append(record)
+
+        let relaunched = makeStore()
+        XCTAssertNil(relaunched.currentLog)
+        relaunched.restoreCurrentLog()
+
+        XCTAssertEqual(relaunched.currentLog?.id, log.id)
+        XCTAssertEqual(relaunched.currentLog?.records, [record])
+    }
+
+    // Task 4.5: with several logs on disk, the most recently started
+    // one is the in-progress call that resumes.
+    func testRestoreCurrentLogPrefersMostRecentCall() throws {
+        let store = makeStore()
+        _ = store.startNewCall()
+        let latest = store.startNewCall()
+
+        let relaunched = makeStore()
+        relaunched.restoreCurrentLog()
+
+        XCTAssertEqual(relaunched.currentLog?.id, latest.id)
+    }
+
+    // Task 4.5: no logs on disk → no current call, and no error.
+    func testRestoreCurrentLogLeavesNilWhenNoLogsExist() throws {
+        let store = makeStore()
+
+        store.restoreCurrentLog()
+
+        XCTAssertNil(store.currentLog)
+    }
 }
