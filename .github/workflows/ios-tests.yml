@@ -11,11 +11,14 @@
 # account. The matrix below races the remaining runner pools in parallel;
 # whichever leg actually runs gives us the baseline. Collapse this back to
 # a single runner once a working pool is identified.
+# PAUSED 2026-12-03 (Kyle's direction): automatic triggers removed — the
+# workflow now runs only via manual workflow_dispatch. No Actions run ever
+# executed (all 20 queued runs died in GitHub's free macOS runner queue).
+# Testing resumes on Kyle's Mac Sunday Dec 6, 2026; restore the push /
+# pull_request triggers to resume cloud CI.
 name: iOS Tests
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 jobs:
