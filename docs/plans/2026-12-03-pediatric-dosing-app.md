@@ -301,6 +301,8 @@ Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and a
 
 **Gate:** Phase 6 does not start until SPA Designer delivers specs (layouts, palette with exact values, typography). The theme source ambiguity (contracosta.ca.gov vs ccHealth.org vs ConFire livery — crosscheck §5) must be resolved by Kyle/Designer first. **Do not invent hex codes.**
 
+**Gate resolved (2026-12-03):** Kyle chose the **ConFire livery** (the palette of his Morning Brief Dashboard and the app preview). SPA Designer specs delivered at `docs/designer-specs.md` — every hex transcribed from the preview stylesheet, branding per Kyle's direction on the preview (header "CONTRA COSTA FIRE" / "Pediatric Dosing Guide"). Two recorded deviations from the task text below: `Views/Theme.swift` does not exist yet, so Task 6.1 creates it; and Task 6.2's arrest-button test runs at the largest accessibility text size (spec §9.2), which covers the ".accessibility3" check stated below.
+
 ### Task 6.1: Theme tokens from Designer specs
 - **Files:** modify `PediDosing/Views/Theme.swift`; modify the five view files to consume tokens.
 - [ ] Transcribe the spec's colors/fonts into `Theme` tokens verbatim (cite spec section in a comment per token).
