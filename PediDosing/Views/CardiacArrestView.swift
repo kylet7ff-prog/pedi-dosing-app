@@ -9,9 +9,10 @@
 //  No defib entry for the color means the section is omitted
 //  entirely: placeholder joules are never shown. Medication record
 //  buttons append the displayed dose with the exact tap time to the
-//  current call log (Task 4.2); the shock record buttons do the same
-//  for each displayed shock's joules text (Task 4.4), and exist only
-//  where the Defibrillation section itself is shown. Colors and type
+//  current call log (Task 4.2). Defibrillation shocks have no
+//  record buttons (Kyle, 2026-12-03, superseding Task 4.4): shocks
+//  are automatically recorded on the heart monitor, so the section
+//  shows the joules only. Colors and type
 //  come from Theme (Task 6.1): the Defibrillation section is the
 //  spec §6.4 dark panel — black rows, goldLight labels, white joules.
 //  Task 6.2 brought every RECORD button on this screen to the
@@ -80,16 +81,6 @@ struct CardiacArrestView: View {
                         Text(defib.firstShockText)
                             .font(Theme.Typography.volume)
                             .foregroundStyle(.white)
-                        Button("RECORD") {
-                            recordShock(joulesText: defib.firstShockText)
-                        }
-                        .buttonStyle(.plain)
-                        .font(Theme.Typography.recordButton)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
-                        .accessibilityIdentifier("recordFirstShockButton")
-                        .accessibilityLabel("Record first shock")
                     }
                     .frame(minHeight: 56)
                     .listRowBackground(Theme.black)
@@ -100,16 +91,6 @@ struct CardiacArrestView: View {
                         Text(defib.subsequentShockText)
                             .font(Theme.Typography.volume)
                             .foregroundStyle(.white)
-                        Button("RECORD") {
-                            recordShock(joulesText: defib.subsequentShockText)
-                        }
-                        .buttonStyle(.plain)
-                        .font(Theme.Typography.recordButton)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
-                        .accessibilityIdentifier("recordSubsequentShockButton")
-                        .accessibilityLabel("Record subsequent shock")
                     }
                     .frame(minHeight: 56)
                     .listRowBackground(Theme.black)
@@ -169,31 +150,4 @@ struct CardiacArrestView: View {
         }
     }
 
-    /// Records a defibrillation shock against the current call,
-    /// starting a new call first if none is active. The joules text
-    /// is copied from the shock exactly as displayed; dose and volume
-    /// do not apply to a shock and stay empty/nil. Same one-tap, no
-    /// dialog, no deduplication semantics as medication recording.
-    private func recordShock(joulesText: String) {
-        if logStore.currentLog == nil {
-            logStore.startNewCall()
-        }
-        let record = InterventionRecord(
-            id: UUID(),
-            timestamp: Date(),
-            kind: .defibrillation,
-            colorName: color.colorName,
-            medicationName: nil,
-            doseText: "",
-            volumeText: nil,
-            joulesText: joulesText
-        )
-        do {
-            try logStore.append(record)
-            lastRecordedAt = record.timestamp
-        } catch {
-            // No confirmation is shown; recording never interrupts
-            // the arrest flow with an error dialog.
-        }
-    }
 }

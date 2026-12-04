@@ -330,11 +330,15 @@ final class FlowUITests: XCTestCase {
         XCTAssertEqual(app.cells.count, rowsBefore - 1)
     }
 
-    // Task 4.4: recording a defibrillation shock on the arrest view
-    // adds a defibrillation record — joules and time — to the current
-    // call log. Uses the fixture's defib data for Testred.
+    // Amendment (Kyle, 2026-12-03) superseding Task 4.4: the
+    // Defibrillation section renders WITHOUT record buttons —
+    // shocks are automatically recorded on the heart monitor, so
+    // the app offers no way to record them. The section itself,
+    // with its joules, still renders wherever the guide carries
+    // defib settings for the color. Uses the fixture's defib data
+    // for Testred.
     @MainActor
-    func testRecordShockAddsDefibRecord() throws {
+    func testDefibrillationSectionHasNoRecordButtons() throws {
         let app = XCUIApplication()
         app.launch()
 
@@ -346,30 +350,17 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
         arrestButton.tap()
 
-        let shockButton = app.buttons["recordFirstShockButton"]
-        XCTAssertTrue(shockButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(shockButton.isEnabled)
-        shockButton.tap()
-
-        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
-        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
-
-        // Back out to Home: arrest view → color detail → home.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-
-        let currentCallButton = app.buttons["currentCallButton"]
-        XCTAssertTrue(currentCallButton.waitForExistence(timeout: 5))
-        currentCallButton.tap()
-
+        // The Defibrillation section and its joules render.
+        let defibHeader = app.staticTexts["Defibrillation"]
+        XCTAssertTrue(defibHeader.waitForExistence(timeout: 5))
         let joules = app.staticTexts.containing(
             NSPredicate(format: "label CONTAINS %@", "2 J (fake)")
         ).firstMatch
         XCTAssertTrue(joules.waitForExistence(timeout: 5))
-        let defibLabel = app.staticTexts.containing(
-            NSPredicate(format: "label CONTAINS %@", "Defibrillation")
-        ).firstMatch
-        XCTAssertTrue(defibLabel.exists)
+
+        // But neither shock has a record button.
+        XCTAssertFalse(app.buttons["recordFirstShockButton"].exists)
+        XCTAssertFalse(app.buttons["recordSubsequentShockButton"].exists)
     }
 
     // Task 5.3: both export actions are offered on the log view —
@@ -544,8 +535,9 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(asButton.waitForExistence(timeout: 5) || asCell.exists)
     }
 
-    // Task 6.2: on the arrest view, every RECORD button — medication
-    // and shock — meets the 56 pt gloved-use floor (spec §9.1).
+    // Task 6.2: on the arrest view, every RECORD button — the
+    // medication buttons (shocks have no record buttons; Kyle,
+    // 2026-12-03) — meets the 56 pt gloved-use floor (spec §9.1).
     @MainActor
     func testArrestViewRecordButtonsMeetMinimumTapHeight() throws {
         let app = XCUIApplication()
@@ -562,10 +554,6 @@ final class FlowUITests: XCTestCase {
         let medicationRecord = app.buttons["recordDoseButton"].firstMatch
         XCTAssertTrue(medicationRecord.waitForExistence(timeout: 5))
         XCTAssertGreaterThanOrEqual(medicationRecord.frame.height, 56)
-
-        let shockRecord = app.buttons["recordFirstShockButton"]
-        XCTAssertTrue(shockRecord.exists)
-        XCTAssertGreaterThanOrEqual(shockRecord.frame.height, 56)
     }
 
     // Extra (Kyle's direction, 2026-12-03): a left-to-right edge
