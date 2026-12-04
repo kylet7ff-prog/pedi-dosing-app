@@ -261,6 +261,14 @@ Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and a
 - [ ] Run — expect failure. [MAC] Implement. Run — expect pass. [MAC]
 - [ ] Commit: all three files — message `feat: record defibrillation shocks in call log`.
 
+### Task 4.5: Restore the in-progress call log at launch (ADDED 2026-12-03, after Phase 4)
+- **Why:** flagged during Phase 4 — `LogStore` kept the active-call pointer in memory only, so an app relaunch mid-call left `currentLog` nil even though the in-progress log's file (with every recorded intervention) was safe on disk; the next record tap would silently start a fresh call instead of continuing the interrupted one. Records were never lost — `allLogs()` still listed the interrupted log — but the call did not resume as current. Approved to ride along with Phase 5.
+- **Files:** modify `PediDosing/Services/LogStore.swift`; modify `PediDosing/App/PediDosingApp.swift`; extend `PediDosingTests/LogStoreTests.swift`.
+- **Interfaces:** `func restoreCurrentLog()` on `LogStore` — sets `currentLog` to the most recently started log on disk (the in-progress call), or leaves it nil when no log exists on disk; never throws; a log file that fails to decode is skipped by `allLogs()` and so cannot block the restore. Launch calls it right after constructing the store.
+- [ ] Write failing tests: `testRestoreCurrentLogResumesInProgressCall`, `testRestoreCurrentLogPrefersMostRecentCall`, `testRestoreCurrentLogLeavesNilWhenNoLogsExist`.
+- [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: all three files — message `feat: restore in-progress call log at launch`.
+
 ---
 
 ## Phase 5 — NEMSIS XML export for ImageTrend
