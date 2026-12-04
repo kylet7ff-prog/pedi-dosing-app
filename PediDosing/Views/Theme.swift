@@ -193,6 +193,9 @@ struct BrandingHeaderView: View {
 
             ChevronStripeView()
         }
+        // One VoiceOver element for the whole band (spec §9.3).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Contra Costa Fire. Pediatric Dosing Guide.")
     }
 }
 

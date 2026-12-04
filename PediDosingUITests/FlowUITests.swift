@@ -406,4 +406,186 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["exportNEMSISButton"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["exportTimelineButton"].exists)
     }
+
+    // Task 6.2 (plan-named): at the largest accessibility text size,
+    // the CARDIAC ARREST button is still the first element on the
+    // color screen, above the first medication button. Written at
+    // the largest size (Accessibility XXXL), which covers the plan's
+    // stated ".accessibility3" check (spec §9.2).
+    @MainActor
+    func testArrestButtonFirstAtLargestTextSize() throws {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+
+        let firstMedication = app.staticTexts["Testmed"]
+        XCTAssertTrue(firstMedication.exists)
+        XCTAssertLessThan(arrestButton.frame.minY, firstMedication.frame.minY)
+    }
+
+    // Task 6.2 (extra): at the largest text size the medication
+    // screen still reaches everything — the dose and the highlighted
+    // draw-up volume are present, and the RECORD button can be
+    // scrolled to and tapped. Nothing clips away (spec §9.2).
+    @MainActor
+    func testMedicationDetailReachableAtLargestTextSize() throws {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        XCTAssertTrue(app.staticTexts["10 mg (fake)"].waitForExistence(timeout: 5))
+        let volume = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "10 mL (fake)")
+        ).firstMatch
+        XCTAssertTrue(volume.exists)
+
+        let recordButton = app.buttons["recordDoseButton"]
+        var swipes = 0
+        while !recordButton.isHittable && swipes < 5 {
+            app.swipeUp()
+            swipes += 1
+        }
+        XCTAssertTrue(recordButton.isHittable)
+        recordButton.tap()
+
+        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+    }
+
+    // Kyle's refinement (2026-12-03, Phase 6 plan amendment): the
+    // color screen's medication buttons show the entry name only —
+    // no dose, no volume, no concentration. Those appear only on
+    // the medication's own page.
+    @MainActor
+    func testColorScreenShowsMedicationNamesOnly() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        XCTAssertTrue(app.staticTexts["Testmed"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Testdrug"].exists)
+        XCTAssertFalse(app.staticTexts["10 mg (fake)"].exists)
+        XCTAssertFalse(app.staticTexts["5 mg (fake)"].exists)
+        XCTAssertFalse(app.staticTexts["10 mL (fake)"].exists)
+        XCTAssertFalse(app.staticTexts["1 mg/mL (fake)"].exists)
+    }
+
+    // Task 6.2: VoiceOver labels (spec §9.3) — the arrest button
+    // reads "Cardiac Arrest", not its all-caps visual text.
+    @MainActor
+    func testCardiacArrestButtonHasVoiceOverLabel() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+        XCTAssertEqual(arrestButton.label, "Cardiac Arrest")
+    }
+
+    // Task 6.2: the RECORD button's VoiceOver label names the
+    // medication it records (spec §9.3).
+    @MainActor
+    func testRecordDoseButtonHasVoiceOverLabel() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        let recordButton = app.buttons["recordDoseButton"]
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+        XCTAssertEqual(recordButton.label, "Record Testmed")
+    }
+
+    // Task 6.2: a color row's VoiceOver label reads its name and
+    // weight range as words (spec §9.3). A SwiftUI list link may
+    // surface as a button or as a cell, so either is accepted.
+    @MainActor
+    func testColorRowHasVoiceOverLabel() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let predicate = NSPredicate(format: "label == %@", "Testred, 1 to 2 kilograms")
+        let asButton = app.buttons.containing(predicate).firstMatch
+        let asCell = app.cells.containing(predicate).firstMatch
+        XCTAssertTrue(asButton.waitForExistence(timeout: 5) || asCell.exists)
+    }
+
+    // Task 6.2: on the arrest view, every RECORD button — medication
+    // and shock — meets the 56 pt gloved-use floor (spec §9.1).
+    @MainActor
+    func testArrestViewRecordButtonsMeetMinimumTapHeight() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+        arrestButton.tap()
+
+        let medicationRecord = app.buttons["recordDoseButton"].firstMatch
+        XCTAssertTrue(medicationRecord.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(medicationRecord.frame.height, 56)
+
+        let shockRecord = app.buttons["recordFirstShockButton"]
+        XCTAssertTrue(shockRecord.exists)
+        XCTAssertGreaterThanOrEqual(shockRecord.frame.height, 56)
+    }
+
+    // Extra (Kyle's direction, 2026-12-03): a left-to-right edge
+    // swipe goes back up one layer — NavigationStack's native
+    // interactive pop, which nothing in the app may disable
+    // (spec §2).
+    @MainActor
+    func testEdgeSwipeGoesBackOneLevel() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+        XCTAssertTrue(app.buttons["cardiacArrestButton"].waitForExistence(timeout: 5))
+
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+        let finish = app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: finish)
+
+        XCTAssertTrue(app.navigationBars["PediTape Colors"].waitForExistence(timeout: 5))
+    }
 }

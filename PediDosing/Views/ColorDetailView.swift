@@ -37,6 +37,8 @@ struct ColorDetailView: View {
                     }
             }
             .accessibilityIdentifier("cardiacArrestButton")
+            .accessibilityLabel("Cardiac Arrest")
+            .accessibilityHint("Shows arrest medications and defibrillation for this color")
             .padding(.horizontal, 12)
             .padding(.top, 8)
             .padding(.bottom, 4)

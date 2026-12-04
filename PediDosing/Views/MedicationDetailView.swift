@@ -26,77 +26,87 @@ struct MedicationDetailView: View {
     @State private var lastRecordedAt: Date?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            if let dose {
-                if let volumeText = dose.volumeText {
-                    // The draw-up volume is the hero (spec §7.3): a
-                    // goldPale highlight panel. The panel is a fixed
-                    // light highlight in both appearances, so its text
-                    // uses the fixed dark tokens, never dynamic ink.
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Draw up")
+        // A scrolling column (spec §7.3, §9.2): at the largest text
+        // sizes the content scrolls instead of clipping, so the
+        // dose, the full notes, and the RECORD button are always
+        // reachable. The column is capped at 800 pt and centered on
+        // iPad (spec §8).
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if let dose {
+                    if let volumeText = dose.volumeText {
+                        // The draw-up volume is the hero (spec §7.3):
+                        // a goldPale highlight panel. The panel is a
+                        // fixed light highlight in both appearances,
+                        // so its text uses the fixed dark tokens,
+                        // never dynamic ink.
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Draw up")
+                                .font(Theme.Typography.sectionTitle)
+                                .textCase(.uppercase)
+                                .foregroundStyle(Theme.maroon)
+                            Text(volumeText)
+                                .font(Theme.Typography.volumeHero)
+                                .foregroundStyle(Theme.black)
+                        }
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.goldPale, in: RoundedRectangle(cornerRadius: 14))
+                        Text(dose.doseText)
+                            .font(Theme.Typography.dose)
+                            .foregroundStyle(Theme.ink)
+                    } else {
+                        // No volume in the guide for this dose: the
+                        // dose itself takes the hero treatment
+                        // (spec §7.3).
+                        Text(dose.doseText)
+                            .font(Theme.Typography.volumeHero)
+                            .foregroundStyle(Theme.ink)
+                    }
+                }
+                Text(medication.concentration)
+                    .font(Theme.Typography.body)
+                    .foregroundStyle(Theme.muted)
+                if let notes = medication.notes {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Guide notes")
                             .font(Theme.Typography.sectionTitle)
                             .textCase(.uppercase)
-                            .foregroundStyle(Theme.maroon)
-                        Text(volumeText)
-                            .font(Theme.Typography.volumeHero)
-                            .foregroundStyle(Theme.black)
+                            .foregroundStyle(Theme.accentText)
+                        Text(notes)
+                            .font(Theme.Typography.body)
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(16)
+                    .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.goldPale, in: RoundedRectangle(cornerRadius: 14))
-                    Text(dose.doseText)
-                        .font(Theme.Typography.dose)
-                        .foregroundStyle(Theme.ink)
-                } else {
-                    // No volume in the guide for this dose: the dose
-                    // itself takes the hero treatment (spec §7.3).
-                    Text(dose.doseText)
-                        .font(Theme.Typography.volumeHero)
-                        .foregroundStyle(Theme.ink)
+                    .background(Theme.notesBackground, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Theme.line, lineWidth: 1)
+                    }
                 }
-            }
-            Text(medication.concentration)
-                .font(Theme.Typography.body)
-                .foregroundStyle(Theme.muted)
-            if let notes = medication.notes {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Guide notes")
-                        .font(Theme.Typography.sectionTitle)
-                        .textCase(.uppercase)
-                        .foregroundStyle(Theme.accentText)
-                    Text(notes)
-                        .font(Theme.Typography.body)
+                if let lastRecordedAt {
+                    Text("Recorded \(lastRecordedAt.formatted(date: .omitted, time: .standard))")
+                        .font(Theme.Typography.rowTitle)
                         .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("recordConfirmation")
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.notesBackground, in: RoundedRectangle(cornerRadius: 12))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Theme.line, lineWidth: 1)
+                Button("RECORD") {
+                    recordDose()
                 }
+                .buttonStyle(.plain)
+                .font(Theme.Typography.recordButton)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityIdentifier("recordDoseButton")
+                .accessibilityLabel("Record \(medication.name)")
             }
-            Spacer()
-            if let lastRecordedAt {
-                Text("Recorded \(lastRecordedAt.formatted(date: .omitted, time: .standard))")
-                    .font(Theme.Typography.rowTitle)
-                    .foregroundStyle(Theme.ink)
-                    .accessibilityIdentifier("recordConfirmation")
-            }
-            Button("RECORD") {
-                recordDose()
-            }
-            .buttonStyle(.plain)
-            .font(Theme.Typography.recordButton)
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
-            .accessibilityIdentifier("recordDoseButton")
+            .padding()
+            .frame(maxWidth: 800, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.paper)
         .navigationTitle(medication.name)
     }

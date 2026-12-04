@@ -14,6 +14,9 @@
 //  where the Defibrillation section itself is shown. Colors and type
 //  come from Theme (Task 6.1): the Defibrillation section is the
 //  spec §6.4 dark panel — black rows, goldLight labels, white joules.
+//  Task 6.2 brought every RECORD button on this screen to the
+//  spec §6.2/§9.1 treatment: full width, 56 pt minimum, named
+//  VoiceOver labels (spec §9.3).
 //
 
 import SwiftUI
@@ -56,10 +59,10 @@ struct CardiacArrestView: View {
                         .buttonStyle(.plain)
                         .font(Theme.Typography.recordButton)
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
                         .accessibilityIdentifier("recordDoseButton")
+                        .accessibilityLabel("Record \(entry.medication.name)")
                     }
                     .frame(minHeight: 56)
                 }
@@ -83,10 +86,10 @@ struct CardiacArrestView: View {
                         .buttonStyle(.plain)
                         .font(Theme.Typography.recordButton)
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
                         .accessibilityIdentifier("recordFirstShockButton")
+                        .accessibilityLabel("Record first shock")
                     }
                     .frame(minHeight: 56)
                     .listRowBackground(Theme.black)
@@ -103,10 +106,10 @@ struct CardiacArrestView: View {
                         .buttonStyle(.plain)
                         .font(Theme.Typography.recordButton)
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
                         .accessibilityIdentifier("recordSubsequentShockButton")
+                        .accessibilityLabel("Record subsequent shock")
                     }
                     .frame(minHeight: 56)
                     .listRowBackground(Theme.black)

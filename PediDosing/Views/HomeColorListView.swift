@@ -39,6 +39,7 @@ struct HomeColorListView: View {
                             .frame(minHeight: 56)
                         }
                         .listRowBackground(Theme.bandColor(for: color.colorName).opacity(0.25))
+                        .accessibilityLabel("\(color.colorName), \(Int(color.minWeightKg)) to \(Int(color.maxWeightKg)) kilograms")
                     }
                 }
                 .scrollContentBackground(.hidden)
@@ -68,6 +69,8 @@ struct HomeColorListView: View {
                         }
                     }
                     .accessibilityIdentifier("currentCallButton")
+                    .accessibilityLabel("Current call")
+                    .accessibilityValue(recordCount > 0 ? "\(recordCount) records" : "")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
@@ -76,6 +79,7 @@ struct HomeColorListView: View {
                         Text("Past Calls")
                     }
                     .accessibilityIdentifier("pastCallsButton")
+                    .accessibilityLabel("Past calls")
                 }
             }
         }
