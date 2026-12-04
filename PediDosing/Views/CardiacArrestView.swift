@@ -9,8 +9,9 @@
 //  No defib entry for the color means the section is omitted
 //  entirely: placeholder joules are never shown. Medication record
 //  buttons append the displayed dose with the exact tap time to the
-//  current call log (Task 4.2); shock record buttons are wired in
-//  Task 4.4 and until then render disabled.
+//  current call log (Task 4.2); the shock record buttons do the same
+//  for each displayed shock's joules text (Task 4.4), and exist only
+//  where the Defibrillation section itself is shown.
 //
 
 import SwiftUI
@@ -60,9 +61,9 @@ struct CardiacArrestView: View {
                             .font(.title2)
                             .fontWeight(.bold)
                         Button("RECORD") {
-                            // Recording is wired in Task 4.4.
+                            recordShock(joulesText: defib.firstShockText)
                         }
-                        .disabled(true)
+                        .accessibilityIdentifier("recordFirstShockButton")
                     }
                     .frame(minHeight: 56)
                     VStack(alignment: .leading, spacing: 4) {
@@ -72,9 +73,9 @@ struct CardiacArrestView: View {
                             .font(.title2)
                             .fontWeight(.bold)
                         Button("RECORD") {
-                            // Recording is wired in Task 4.4.
+                            recordShock(joulesText: defib.subsequentShockText)
                         }
-                        .disabled(true)
+                        .accessibilityIdentifier("recordSubsequentShockButton")
                     }
                     .frame(minHeight: 56)
                 }
@@ -124,6 +125,34 @@ struct CardiacArrestView: View {
             lastRecordedAt = record.timestamp
         } catch {
             // No confirmation is shown; see the note above.
+        }
+    }
+
+    /// Records a defibrillation shock against the current call,
+    /// starting a new call first if none is active. The joules text
+    /// is copied from the shock exactly as displayed; dose and volume
+    /// do not apply to a shock and stay empty/nil. Same one-tap, no
+    /// dialog, no deduplication semantics as medication recording.
+    private func recordShock(joulesText: String) {
+        if logStore.currentLog == nil {
+            logStore.startNewCall()
+        }
+        let record = InterventionRecord(
+            id: UUID(),
+            timestamp: Date(),
+            kind: .defibrillation,
+            colorName: color.colorName,
+            medicationName: nil,
+            doseText: "",
+            volumeText: nil,
+            joulesText: joulesText
+        )
+        do {
+            try logStore.append(record)
+            lastRecordedAt = record.timestamp
+        } catch {
+            // No confirmation is shown; recording never interrupts
+            // the arrest flow with an error dialog.
         }
     }
 }

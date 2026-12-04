@@ -3,10 +3,12 @@
 //  PediDosing
 //
 //  One call's recorded interventions in time order (Task 4.3):
-//  time, medication or shock, dose, and volume or joules. Reached
-//  with no argument it tracks the store's current call and offers
-//  Start New Call; reached from Past Calls with a specific log it
-//  shows that ended call. Export actions arrive in Phase 5.
+//  time, medication or shock, dose, and volume or joules.
+//  Defibrillation records render distinctly — ⚡, joules, time
+//  (Task 4.4). Reached with no argument it tracks the store's
+//  current call and offers Start New Call; reached from Past Calls
+//  with a specific log it shows that ended call. Export actions
+//  arrive in Phase 5.
 //
 
 import SwiftUI
@@ -79,7 +81,7 @@ struct CallLogView: View {
                             .foregroundStyle(.secondary)
                     }
                 case .defibrillation:
-                    Text("Defibrillation")
+                    Text("⚡ Defibrillation")
                         .font(.headline)
                     if let joulesText = record.joulesText {
                         Text(joulesText)

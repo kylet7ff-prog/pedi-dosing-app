@@ -329,4 +329,46 @@ final class FlowUITests: XCTestCase {
         }
         XCTAssertEqual(app.cells.count, rowsBefore - 1)
     }
+
+    // Task 4.4: recording a defibrillation shock on the arrest view
+    // adds a defibrillation record — joules and time — to the current
+    // call log. Uses the fixture's defib data for Testred.
+    @MainActor
+    func testRecordShockAddsDefibRecord() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+        arrestButton.tap()
+
+        let shockButton = app.buttons["recordFirstShockButton"]
+        XCTAssertTrue(shockButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(shockButton.isEnabled)
+        shockButton.tap()
+
+        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+
+        // Back out to Home: arrest view → color detail → home.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let currentCallButton = app.buttons["currentCallButton"]
+        XCTAssertTrue(currentCallButton.waitForExistence(timeout: 5))
+        currentCallButton.tap()
+
+        let joules = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "2 J (fake)")
+        ).firstMatch
+        XCTAssertTrue(joules.waitForExistence(timeout: 5))
+        let defibLabel = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "Defibrillation")
+        ).firstMatch
+        XCTAssertTrue(defibLabel.exists)
+    }
 }
