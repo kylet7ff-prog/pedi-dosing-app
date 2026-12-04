@@ -6,7 +6,9 @@
 //  CallLogView, and each can be deleted — swipe, then confirm.
 //  Deletion is the only destructive action in the app and the only
 //  one that asks first. The active call is not listed here; it lives
-//  under Current Call. Export actions arrive in Phase 5.
+//  under Current Call. Each row's context menu carries the export
+//  actions (Task 5.3) — the same exports CallLogView offers for an
+//  opened log.
 //
 
 import SwiftUI
@@ -40,6 +42,20 @@ struct PastLogsView: View {
                     Button("Delete", role: .destructive) {
                         pendingDeletion = log
                         confirmingDelete = true
+                    }
+                }
+                .contextMenu {
+                    ShareLink(
+                        item: LogExportFile.nemsis(for: log),
+                        preview: SharePreview("NEMSIS XML")
+                    ) {
+                        Label("Export NEMSIS XML", systemImage: "doc.text")
+                    }
+                    ShareLink(
+                        item: LogExportFile.timeline(for: log),
+                        preview: SharePreview("Timeline")
+                    ) {
+                        Label("Export Timeline", systemImage: "list.bullet")
                     }
                 }
             }

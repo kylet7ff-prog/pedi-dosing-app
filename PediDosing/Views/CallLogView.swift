@@ -7,11 +7,40 @@
 //  Defibrillation records render distinctly — ⚡, joules, time
 //  (Task 4.4). Reached with no argument it tracks the store's
 //  current call and offers Start New Call; reached from Past Calls
-//  with a specific log it shows that ended call. Export actions
-//  arrive in Phase 5.
+//  with a specific log it shows that ended call. Below the records,
+//  the export actions (Task 5.3): NEMSIS XML and the plain-text
+//  timeline, each shared as a file via the iOS share sheet.
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
+
+/// One log export as a shareable file (Task 5.3), used by
+/// CallLogView and PastLogsView. The export text is generated when
+/// the share is prepared and written to a temp file then — nothing
+/// is exported until the user asks, and nothing leaves the device
+/// except via the share sheet the user drives.
+struct LogExportFile: Transferable {
+    let content: String
+    let fileName: String
+
+    static func nemsis(for log: CallLog) -> LogExportFile {
+        LogExportFile(content: NEMSISExporter().xml(for: log), fileName: "call-log.xml")
+    }
+
+    static func timeline(for log: CallLog) -> LogExportFile {
+        LogExportFile(content: TimelineExporter().text(for: log), fileName: "call-log.txt")
+    }
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .data) { file in
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent(file.fileName)
+            try file.content.write(to: url, atomically: true, encoding: .utf8)
+            return SentTransferredFile(url)
+        }
+    }
+}
 
 struct CallLogView: View {
 
@@ -37,6 +66,24 @@ struct CallLogView: View {
                     ForEach(log.records) { record in
                         recordRow(record)
                     }
+                }
+                Section {
+                    ShareLink(
+                        item: LogExportFile.nemsis(for: log),
+                        preview: SharePreview("NEMSIS XML")
+                    ) {
+                        Label("Export NEMSIS XML", systemImage: "doc.text")
+                            .frame(minHeight: 56)
+                    }
+                    .accessibilityIdentifier("exportNEMSISButton")
+                    ShareLink(
+                        item: LogExportFile.timeline(for: log),
+                        preview: SharePreview("Timeline")
+                    ) {
+                        Label("Export Timeline", systemImage: "list.bullet")
+                            .frame(minHeight: 56)
+                    }
+                    .accessibilityIdentifier("exportTimelineButton")
                 }
             } else {
                 Text("No active call")

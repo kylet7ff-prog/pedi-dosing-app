@@ -371,4 +371,39 @@ final class FlowUITests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(defibLabel.exists)
     }
+
+    // Task 5.3: both export actions are offered on the log view —
+    // NEMSIS XML (primary) and the plain-text timeline (fallback if
+    // the Task 5.2 ImageTrend gate fails).
+    @MainActor
+    func testExportButtonsPresentOnLogView() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        // Record a dose so the current call has content to export.
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        let recordButton = app.buttons["recordDoseButton"]
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+        recordButton.tap()
+        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+
+        // Back out to Home: medication detail → color detail → home.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let currentCallButton = app.buttons["currentCallButton"]
+        XCTAssertTrue(currentCallButton.waitForExistence(timeout: 5))
+        currentCallButton.tap()
+
+        XCTAssertTrue(app.buttons["exportNEMSISButton"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["exportTimelineButton"].exists)
+    }
 }
