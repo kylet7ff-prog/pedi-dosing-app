@@ -152,6 +152,10 @@ final class FlowUITests: XCTestCase {
     // is not. Stopping manually swaps Stop for Start, which restarts
     // the clock from zero. (The voice announcements themselves are
     // unit-tested against a fake speaker — ArrestTimerTests.)
+    // Hold-to-activate (Kyle amendment, 2026-12-03): Stop and
+    // Start/restart each need a one-second press-and-hold, so a
+    // stray touch mid-arrest can't stop or reset the clock — a
+    // quick tap on either control does nothing.
     @MainActor
     func testArrestViewAutoStartsTimerWhenOpened() throws {
         let app = XCUIApplication()
@@ -172,14 +176,61 @@ final class FlowUITests: XCTestCase {
 
         // Auto-started on entry: Stop is up with no Start tap, and
         // Start is nowhere on the screen.
-        XCTAssertTrue(app.buttons["arrestTimerStopButton"].waitForExistence(timeout: 5))
+        let stopButton = app.buttons["arrestTimerStopButton"]
+        XCTAssertTrue(stopButton.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["arrestTimerStartButton"].exists)
 
-        // A manual stop freezes the clock and offers Start to
-        // restart it from zero.
-        app.buttons["arrestTimerStopButton"].tap()
+        // A quick tap on Stop must NOT stop the timer: Stop stays
+        // up and Start never appears.
+        stopButton.tap()
+        XCTAssertFalse(app.buttons["arrestTimerStartButton"].waitForExistence(timeout: 1))
+        XCTAssertTrue(stopButton.exists)
+
+        // A one-second hold on Stop stops the clock: the control
+        // freezes and offers Start to restart it from zero.
+        stopButton.press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["arrestTimerStartButton"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["arrestTimerStopButton"].exists)
+    }
+
+    // Hold-to-activate (Kyle amendment, 2026-12-03): the
+    // Start/restart control is guarded the same way as Stop — an
+    // accidental tap on it must not reset the clock; only a
+    // one-second hold restarts the timer.
+    @MainActor
+    func testArrestTimerQuickTapOnStartDoesNotRestartTimer() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+        arrestButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Cardiac Arrest"].waitForExistence(timeout: 5))
+
+        // Stop the auto-started timer with a hold, reaching Start.
+        let stopButton = app.buttons["arrestTimerStopButton"]
+        XCTAssertTrue(stopButton.waitForExistence(timeout: 5))
+        stopButton.press(forDuration: 1.2)
+
+        let startButton = app.buttons["arrestTimerStartButton"]
+        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
+
+        // A quick tap on Start must NOT restart the timer: Start
+        // stays up and Stop never appears.
+        startButton.tap()
+        XCTAssertFalse(app.buttons["arrestTimerStopButton"].waitForExistence(timeout: 1))
+        XCTAssertTrue(startButton.exists)
+
+        // A one-second hold on Start restarts the clock: Stop is
+        // back up and Start is gone.
+        startButton.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["arrestTimerStopButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["arrestTimerStartButton"].exists)
     }
 
     // Task 3.5: when the guide has no defibrillation settings for a

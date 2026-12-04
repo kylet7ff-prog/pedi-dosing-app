@@ -25,7 +25,11 @@
 //  stop, after which Start restarts it from zero) and voices
 //  "Charge monitor" through the device speaker — first at 1:45
 //  elapsed, then every 2 minutes — via ArrestTimer
-//  (Services/ArrestTimer.swift).
+//  (Services/ArrestTimer.swift). The timer's Stop and
+//  Start/restart controls are hold-to-activate (Kyle, 2026-12-03):
+//  each needs a one-second press-and-hold, so a stray touch
+//  mid-arrest can't stop or reset the clock — a quick tap does
+//  nothing. See HoldToActivateButton below.
 //
 
 import SwiftUI
@@ -55,27 +59,21 @@ struct CardiacArrestView: View {
                         .accessibilityIdentifier("arrestTimerDisplay")
                         .accessibilityLabel("Arrest timer \(arrestTimer.elapsedText)")
                     if arrestTimer.isRunning {
-                        Button("STOP") {
+                        HoldToActivateButton(
+                            title: "STOP",
+                            identifier: "arrestTimerStopButton",
+                            label: "Stop arrest timer"
+                        ) {
                             arrestTimer.stop()
                         }
-                        .buttonStyle(.plain)
-                        .font(Theme.Typography.recordButton)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
-                        .accessibilityIdentifier("arrestTimerStopButton")
-                        .accessibilityLabel("Stop arrest timer")
                     } else {
-                        Button("START") {
+                        HoldToActivateButton(
+                            title: "START",
+                            identifier: "arrestTimerStartButton",
+                            label: "Start arrest timer"
+                        ) {
                             arrestTimer.start()
                         }
-                        .buttonStyle(.plain)
-                        .font(Theme.Typography.recordButton)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
-                        .accessibilityIdentifier("arrestTimerStartButton")
-                        .accessibilityLabel("Start arrest timer")
                     }
                 }
                 .frame(minHeight: 56)
@@ -225,4 +223,72 @@ struct CardiacArrestView: View {
         }
     }
 
+}
+
+/// A full-width action control in the §6.2 RECORD-button treatment
+/// (maroon fill, white `recordButton` label, corner radius 10,
+/// 56 pt minimum height) that fires only after a one-second
+/// press-and-hold (Kyle, 2026-12-03) — the arrest timer's Stop and
+/// Start/restart controls use it so a stray touch mid-arrest can't
+/// stop or reset the clock. A quick tap does nothing.
+///
+/// While the hold is in progress, a `red` fill — the §6.2 pressed
+/// color — sweeps across the button over the hold second, so the
+/// user sees the hold registering; releasing early sweeps it back
+/// and nothing fires.
+///
+/// VoiceOver: the control is a button-trait element with an
+/// explicit accessibility action, so VoiceOver activation
+/// (double-tap) fires the action through the standard activation
+/// path — no hold is required there, because VoiceOver activation
+/// is deliberate by nature. The hint states the touch path.
+private struct HoldToActivateButton: View {
+
+    let title: String
+    let identifier: String
+    let label: String
+    let action: () -> Void
+
+    /// 0 = untouched, 1 = hold complete. Animates linearly over
+    /// the one-second hold while pressed; resets on release.
+    @State private var holdProgress: CGFloat = 0
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Theme.maroon)
+            GeometryReader { geometry in
+                Rectangle()
+                    .fill(Theme.red)
+                    .frame(width: geometry.size.width * holdProgress)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            Text(title)
+                .font(Theme.Typography.recordButton)
+                .foregroundStyle(.white)
+        }
+        .frame(maxWidth: .infinity, minHeight: 56)
+        .contentShape(RoundedRectangle(cornerRadius: 10))
+        .onLongPressGesture(minimumDuration: 1, maximumDistance: 50) {
+            action()
+        } onPressingChanged: { pressing in
+            if pressing {
+                withAnimation(.linear(duration: 1)) {
+                    holdProgress = 1
+                }
+            } else {
+                withAnimation(.easeOut(duration: 0.15)) {
+                    holdProgress = 0
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(identifier)
+        .accessibilityLabel(label)
+        .accessibilityHint("Touch and hold for one second to activate.")
+        .accessibilityAction {
+            action()
+        }
+    }
 }
