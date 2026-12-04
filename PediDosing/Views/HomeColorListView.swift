@@ -5,6 +5,8 @@
 //  First screen: the PediTape color list, smallest to largest, with
 //  the active guide's version and date in the footer so the crew can
 //  always see which guide data the app is showing (design constraint).
+//  The toolbar links reach the call logs (Task 4.3): Current Call,
+//  badged with the active call's record count, and Past Calls.
 //
 
 import SwiftUI
@@ -12,6 +14,7 @@ import SwiftUI
 struct HomeColorListView: View {
 
     @Environment(GuideStore.self) private var guideStore
+    @Environment(LogStore.self) private var logStore
 
     var body: some View {
         NavigationStack {
@@ -40,7 +43,40 @@ struct HomeColorListView: View {
                     .padding(.vertical, 8)
             }
             .navigationTitle("PediTape Colors")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink {
+                        CallLogView()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("Current Call")
+                            if recordCount > 0 {
+                                Text("\(recordCount)")
+                                    .font(.caption)
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.red, in: Capsule())
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("currentCallButton")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        PastLogsView()
+                    } label: {
+                        Text("Past Calls")
+                    }
+                    .accessibilityIdentifier("pastCallsButton")
+                }
+            }
         }
+    }
+
+    private var recordCount: Int {
+        logStore.currentLog?.records.count ?? 0
     }
 
     private var sortedColors: [ColorBand] {

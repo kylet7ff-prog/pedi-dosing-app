@@ -181,4 +181,152 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
         XCTAssertTrue(confirmation.label.contains("Recorded"))
     }
+
+    // Task 4.3: a dose recorded on the medication screen appears in
+    // the Current Call log reached from the home toolbar.
+    @MainActor
+    func testRecordedDoseAppearsInCurrentCallLog() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        let recordButton = app.buttons["recordDoseButton"]
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+        recordButton.tap()
+        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+
+        // Back out to Home: medication detail → color detail → home.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let currentCallButton = app.buttons["currentCallButton"]
+        XCTAssertTrue(currentCallButton.waitForExistence(timeout: 5))
+        currentCallButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Testmed"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["10 mg (fake)"].exists)
+    }
+
+    // Task 4.3: starting a new call empties the Current Call log, and
+    // the ended call remains listed under Past Calls.
+    @MainActor
+    func testStartNewCallKeepsOldLogInPastCalls() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        // Record a dose so the current call has content.
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        let recordButton = app.buttons["recordDoseButton"]
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+        recordButton.tap()
+        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        // Open the current call and start a new one.
+        let currentCallButton = app.buttons["currentCallButton"]
+        XCTAssertTrue(currentCallButton.waitForExistence(timeout: 5))
+        currentCallButton.tap()
+        XCTAssertTrue(app.staticTexts["Testmed"].waitForExistence(timeout: 5))
+
+        let startButton = app.buttons["startNewCallButton"]
+        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
+        startButton.tap()
+
+        // The current call is now the new, empty log.
+        let emptyText = app.staticTexts.matching(identifier: "noRecordsText").firstMatch
+        XCTAssertTrue(emptyText.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Testmed"].exists)
+
+        // The ended call remains under Past Calls.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let pastCallsButton = app.buttons["pastCallsButton"]
+        XCTAssertTrue(pastCallsButton.waitForExistence(timeout: 5))
+        pastCallsButton.tap()
+
+        let pastRow = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "record")
+        ).firstMatch
+        XCTAssertTrue(pastRow.waitForExistence(timeout: 5))
+    }
+
+    // Task 4.3 (extra, beyond the plan's named tests): a past log can
+    // be deleted — swipe, then confirm — and disappears from the list.
+    // Deletion is the one action in the app that asks first.
+    @MainActor
+    func testDeletePastLogRemovesItFromList() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        // Create a past log: record a dose, then end the call.
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        let recordButton = app.buttons["recordDoseButton"]
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 5))
+        recordButton.tap()
+        let confirmation = app.staticTexts.matching(identifier: "recordConfirmation").firstMatch
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let currentCallButton = app.buttons["currentCallButton"]
+        XCTAssertTrue(currentCallButton.waitForExistence(timeout: 5))
+        currentCallButton.tap()
+
+        let startButton = app.buttons["startNewCallButton"]
+        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
+        startButton.tap()
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let pastCallsButton = app.buttons["pastCallsButton"]
+        XCTAssertTrue(pastCallsButton.waitForExistence(timeout: 5))
+        pastCallsButton.tap()
+
+        let firstRowText = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "record")
+        ).firstMatch
+        XCTAssertTrue(firstRowText.waitForExistence(timeout: 5))
+        let rowsBefore = app.cells.count
+        XCTAssertGreaterThan(rowsBefore, 0)
+
+        app.cells.element(boundBy: 0).swipeLeft()
+        let swipeDelete = app.buttons["Delete"]
+        XCTAssertTrue(swipeDelete.waitForExistence(timeout: 5))
+        swipeDelete.tap()
+
+        // The confirmation dialog's Delete is a separate button.
+        let confirmDelete = app.buttons["Delete"]
+        XCTAssertTrue(confirmDelete.waitForExistence(timeout: 5))
+        confirmDelete.tap()
+
+        let deadline = Date().addingTimeInterval(5)
+        while app.cells.count != rowsBefore - 1 && Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        XCTAssertEqual(app.cells.count, rowsBefore - 1)
+    }
 }
