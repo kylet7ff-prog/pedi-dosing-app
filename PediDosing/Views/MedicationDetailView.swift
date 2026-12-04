@@ -48,10 +48,9 @@ struct MedicationDetailView: View {
                     if let dose {
                         if let volumeText = dose.volumeText {
                             // The draw-up volume is the hero (spec §7.3):
-                            // a goldPale highlight panel. The panel is a
-                            // fixed light highlight in both appearances,
-                            // so its text uses the fixed dark tokens,
-                            // never dynamic ink.
+                            // the unified preview's .volhero panel —
+                            // pale red fill, red border, red label,
+                            // ink number, in both appearances.
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Draw up")
                                     .font(Theme.Typography.sectionTitle)
@@ -59,11 +58,15 @@ struct MedicationDetailView: View {
                                     .foregroundStyle(Theme.maroon)
                                 Text(volumeText)
                                     .font(Theme.Typography.volumeHero)
-                                    .foregroundStyle(Theme.black)
+                                    .foregroundStyle(Theme.ink)
                             }
                             .padding(16)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Theme.goldPale, in: RoundedRectangle(cornerRadius: 14))
+                            .background(Theme.volumeHeroBackground, in: RoundedRectangle(cornerRadius: 14))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 14)
+                                    .stroke(Theme.maroon, lineWidth: 2)
+                            }
                             Text(dose.doseText)
                                 .font(Theme.Typography.dose)
                                 .foregroundStyle(Theme.ink)
@@ -95,7 +98,7 @@ struct MedicationDetailView: View {
                         .background(Theme.notesBackground, in: RoundedRectangle(cornerRadius: 12))
                         .overlay {
                             RoundedRectangle(cornerRadius: 12)
-                                .stroke(Theme.line, lineWidth: 1)
+                                .stroke(Theme.gold, lineWidth: 1.5)
                         }
                     }
                     if let lastRecordedAt {

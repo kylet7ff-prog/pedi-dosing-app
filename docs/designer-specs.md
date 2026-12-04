@@ -4,7 +4,7 @@
 **Implements:** `docs/design.md` (approved by Kyle 2026-12-03).
 **Consumed by:** plan Phase 6 (`docs/plans/2026-12-03-pediatric-dosing-app.md`, Tasks 6.1–6.2). Task 6.1 transcribes §3–§6 into `PediDosing/Views/Theme.swift` and the view files; Task 6.2 implements §9.
 **Theme source — RESOLVED:** the plan's Phase 6 gate left the theme source open (contracosta.ca.gov vs ccHealth.org vs ConFire livery). Kyle resolved it: **ConFire colors** — the engine-livery palette already used in his Morning Brief Dashboard and in the app preview (`~/workspace/spa-ios-app/preview/index.html`). Every hex in §3 is transcribed from that preview's stylesheet; no hex in this spec is invented. Where the preview defines only a light appearance, §3 derives the dark-appearance value from another color the preview itself uses on dark surfaces (each such token says so).
-**Branding — Kyle's direction (2026-12-03, given on the preview):** the header reads **CONTRA COSTA FIRE**, with the line under it exactly **Pediatric Dosing Guide** (§5).
+**Branding — Kyle's direction (2026-12-03, given on the preview):** the header reads **CONTRA COSTA FIRE**, with the line under it exactly **Medication Dosing Guide** (§5) — Kyle changed the subline from "Pediatric Dosing Guide" on 2026-12-03 when the adult section joined the app.
 **Amendment — Kyle's direction (2026-12-03, during Phase 6):** on Color detail, the medications are presented as **large selectable buttons** that lead to each medication's page (§6.7, §7.2). On Medication detail, the **draw-up volume (mL) is the highlighted, most prominent element — ahead of the dose** — because the mL is what the paramedic acts on; the guide notes get prominent, set-apart treatment and are **shown in full** (§7.3). This supersedes the dose-first hierarchy the screen was originally built with (plan Task 3.4's "dose text, largest font on screen"); the plan records the same amendment under Phase 6.
 
 ---
@@ -35,52 +35,60 @@ Navigation pattern: a single `NavigationStack` rooted at Home (design: no naviga
 
 ## 3. Palette tokens
 
-Transcribed from the preview stylesheet (`:root` custom properties and component rules). Token names below are the names `Theme.swift` uses. "Dynamic" tokens carry a light and a dark value; the dark value is the preview's own dark-surface color for that role, as noted. Fixed tokens are the same in both appearances.
+**Superseded in Phase 9 (Kyle, 2026-12-04):** the tables below now carry the **unified preview palette** — the values both preview copies were unified on at Kyle's direction on 2026-12-03 (the in-app preview's colors), which the app follows as the single source of truth. The original transcription below came from the file preview's old stylesheet (the maroon `#6D0D0D` family); those values no longer apply anywhere. Token names are unchanged.
+
+Transcribed from the unified preview stylesheet (`:root` custom properties, the dark `:root`, and the BAND_COLORS table). Token names below are the names `Theme.swift` uses. "Dynamic" tokens carry a light and a dark value.
 
 ### 3.1 Core tokens
 
 | Token | Light | Dark | Preview source | Role |
 |---|---|---|---|---|
-| `black` | `#111111` | same | `--black` | Branding header background; defib panel background; table-header equivalent. |
-| `maroon` | `#6D0D0D` | same | `--maroon` | Primary action fill (RECORD buttons); section-title text on light surfaces. |
-| `red` | `#B71C1C` | same | `--red` | Engine body red: RECORD button pressed state; chevron stripe (with `gold`). |
-| `arrestRed` | `#C00000` | same | `--arrest` | CARDIAC ARREST button fill; record-count badge fill; Start New Call emphasis text. |
-| `arrestRedDark` | `#7A0000` | same | arrest button border/shadow in preview CSS | CARDIAC ARREST button border (3 pt) and bottom edge. |
-| `gold` | `#C9A227` | same | `--gold` | Chevron stripe (with `red`); border accent on dark fills (header buttons, export buttons). |
-| `goldLight` | `#E6C65A` | same | `--gold-lt` | Accent text on `black` (agency name accent, defib headings, defib row labels). |
-| `goldPale` | `#FDF3D7` | same | status / current-row highlight in preview CSS | Highlight fill behind status text; never a text color. |
-| `paper` | `#FAF7F2` | `#1A1A1A` | `--paper`; dark = preview's defib panel `--ink`-era surface `#1a1a1a` | Screen background. |
-| `card` | `#FFFFFF` | `#262626` | `--card`; dark = preview's defib row surface `#262626` | Row and card background. |
-| `ink` | `#1A1A1A` | `#FFFFFF` | `--ink`; dark = preview's text-on-dark `#fff` | Primary text, including all dose and volume text. |
-| `muted` | `#5C5648` | `#CFC7AE` | `--muted`; dark = preview's header subtitle `#cfc7ae` | Secondary text (weight ranges, concentration, timestamps' supporting text, footer). |
-| `line` | `#DDD5C7` | `#444444` | `--line`; dark = preview's defib row border `#444` | Row borders and dividers. |
-| `headerSubtle` | `#CFC7AE` | same | header `.t2` color in preview CSS | The "Pediatric Dosing Guide" line and supporting text on the `black` branding header. |
-| `accentText` | `#6D0D0D` | `#E6C65A` | `--maroon`; dark = `--gold-lt` (preview's heading color on dark) | Section titles and emphasized labels that sit directly on the screen background. |
-| `notesBackground` | `#FFFDF4` | `#262626` (= dark `card`) | notes panel in preview CSS | Guide-notes panel fill on Medication detail. |
+| `black` | `#101114` | `#0B0C0E` | `--black` | Branding header background; defib panel background. |
+| `maroon` | `#B5121B` | `#D8232F` | `--red` | Primary action fill (RECORD buttons). (Token name retained from Phase 6; the value is the unified red, not the old maroon.) |
+| `red` | `#B5121B` | `#D8232F` | `--red` | Chevron stripe (with `gold`); pressed states. |
+| `arrestRed` | `#B5121B` | `#D8232F` | `--red` | CARDIAC ARREST button fill; record-count badge fill. |
+| `arrestRedDark` | `#8C0E15` | `#B5121B` | `--red-dark` | CARDIAC ARREST button border and bottom edge. |
+| `gold` | `#B98A1C` | `#C99B27` | `--gold` | Chevron stripe (with `red`); guide-notes panel border. |
+| `goldLight` | `#E3B83C` | same | `--gold-bright` | Accent text on `black` (defib headings, defib row labels). |
+| `goldPale` | `#FDF3D7` | same | Phase 6 status highlight | Highlight fill behind status text; never a text color. (No longer the draw-up hero fill — see `volumeHeroBackground`.) |
+| `steel` | `#33383F` | same | adult header / landing button color | ADULT header block; ADULT landing button. |
+| `paper` | `#F4F2EE` | `#131416` | `--bg` | Screen background. |
+| `card` | `#FFFFFF` | `#1D1F23` | `--surface` | Row and card background. |
+| `surface2` | `#ECEAE4` | `#26282D` | `--surface2` | Lower-emphasis surface. |
+| `ink` | `#17181A` | `#F2F0EA` | `--ink` | Primary text, including all dose and volume text. |
+| `muted` | `#4C4F55` | `#B6B9BF` | `--ink2` | Secondary text (weight ranges, routes, timestamps' supporting text, footer). |
+| `line` | `#D8D4C9` | `#3A3D44` | `--line` | Row borders and dividers. |
+| `headerSubtle` | `#CFC7AE` | same | header subline color | The "Medication Dosing Guide" line and supporting text on the `black` branding header. |
+| `accentText` | `#B5121B` | `#E3B83C` | `--red`; dark = `--gold-bright` | Section titles and emphasized labels that sit directly on the screen background. |
+| `notesBackground` | `#FFFFFF` | `#1D1F23` (= dark `card`) | `--surface` | Guide-notes panel fill on medication detail (with a 1.5 pt `gold` border). |
+| `volumeHeroBackground` | `#FDF0F0` | `#2A1517` | `.volhero` | Draw-up volume hero fill on medication detail (with a 2 pt unified-red border). |
 
-The asset-catalog **AccentColor** is `maroon` `#6D0D0D` (the preview's primary action color), so system-tinted controls (toolbar items, links) match the RECORD buttons.
+The asset-catalog **AccentColor** is the unified red `#B5121B`, so system-tinted controls (toolbar items, links) match the RECORD buttons.
 
 ### 3.2 PediTape band colors
 
-From the preview's band table. A band color is **identification, never the only carrier of meaning** — the band's name and weight range are always shown as text beside it (§9.5).
+From the unified preview's BAND_COLORS table (background + paired foreground). A band color is **identification, never the only carrier of meaning** — the band's name and weight range are always shown as text beside it (§9.5).
 
-| Band | Hex | Text color if text ever sits on the solid color |
+| Band | Hex | Paired text color |
 |---|---|---|
-| Gray | `#9E9E9E` | black (7.84:1) |
-| Pink | `#F48FB1` | black (9.41:1) |
-| Red | `#E53935` | black (4.97:1) |
-| Purple | `#8E24AA` | white (7.04:1) |
-| Yellow | `#FDD835` | black (15.05:1) |
-| White | `#EEEEEE` | black (18.10:1) |
-| Blue | `#1E88E5` | black (5.71:1) |
-| Orange | `#FB8C00` | black (8.85:1) |
-| Green | `#43A047` | black (6.36:1) |
+| Gray | `#8A8D8F` | white |
+| Pink | `#D6336C` | white |
+| Red | `#C1272D` | white |
+| Purple | `#6C3483` | white |
+| Yellow | `#F2C200` | `#1C1A05` |
+| White | `#F4F4F2` | `#17181A` |
+| Blue | `#1F6FB2` | white |
+| Orange | `#E67E22` | white |
+| Green | `#2E8B57` | white |
+| 40 kg / 45 kg | `#F4F4F2` | `#17181A` |
 
-In the app, Home rows use the band color as a **25%-opacity row tint** over `card` (the treatment built in Task 3.2), with the band name in `ink` and the weight range in `muted`. Unknown/future band names fall back to Gray `#9E9E9E`. Matching is by name substring, as built (the synthetic fixture's Testred/Testblue/Testgreen resolve to Red/Blue/Green).
+In the app, Home rows use the band color as a **25%-opacity row tint** over `card` (the treatment built in Task 3.2), with the band name in `ink` and the weight range in `muted`. Unknown/future band names fall back to Gray `#8A8D8F`. Matching is by name substring, as built (the synthetic fixture's Testred/Testblue/Testgreen resolve to Red/Blue/Green); names containing "kg" resolve to the White treatment (the 40 kg / 45 kg rows).
 
 ### 3.3 Contrast (WCAG, computed from the hex values above)
 
 Every text/background pair the design uses meets WCAG AA (≥ 4.5:1 for normal text, ≥ 3:1 for large text):
+
+> **Phase 9 note (2026-12-04):** the ratios in this table were computed for the superseded Phase 6 palette and are retained as its record. The unified palette's pairs were recomputed at reconciliation and are pinned by `ThemeTests` (ink on paper/card ≥ 4.5:1 in both appearances; muted on paper ≥ 4.5:1; white on the unified red ≥ 4.5:1 light / ≥ 5:1 dark; header pairs on `black` ≥ 4.5:1; ink and red on the volume-hero fill ≥ 4.5:1 in both appearances).
 
 | Pair | Ratio |
 |---|---|
@@ -123,7 +131,7 @@ Applies to the **Home screen header** (the app's front door, matching the previe
 
 - A full-width header band at the top of Home, above the color list, background `black`:
   - Line 1: **CONTRA COSTA FIRE** — `screenTitle` token, white, letter-spaced slightly (preview: weight 800, the agency accent in `goldLight`; in the app the whole line is white with the chevron carrying the gold).
-  - Line 2, directly under it, exactly: **Pediatric Dosing Guide** — `.subheadline`, color `headerSubtle`.
+  - Line 2, directly under it, exactly: **Medication Dosing Guide** — `.subheadline`, color `headerSubtle`.
 - Directly under the band, the **chevron stripe**: 10 pt tall, full width, diagonal stripes alternating `red` and `gold` (the ConFire chevron from the rigs, the dashboard, and the preview).
 - VoiceOver: the two lines are one accessibility element labeled "Contra Costa Fire. Pediatric Dosing Guide." (§9.3).
 - Exact copy is Kyle's: line 1 is `CONTRA COSTA FIRE`, line 2 is `Pediatric Dosing Guide` — no other wording, no "LEMSA" in the header.
@@ -236,7 +244,7 @@ Reading order follows the visual order on every screen. Labels (set with `.acces
 
 | Element | Identifier | VoiceOver label |
 |---|---|---|
-| Branding header (both lines, one element) | — | `Contra Costa Fire. Pediatric Dosing Guide.` |
+| Branding header (both lines, one element) | — | `Contra Costa Fire. Medication Dosing Guide.` |
 | Color row (Home) | — | `<ColorName>, <min> to <max> kilograms` (e.g. "Red, 8 to 9 kilograms") |
 | Current Call toolbar item | `currentCallButton` | `Current call`, with value `<n> records` when n > 0 |
 | Past Calls toolbar item | `pastCallsButton` | `Past calls` |
@@ -272,7 +280,7 @@ Dose, volume, and joule values are plain text and are read as displayed — the 
 
 ## 11. Launch screen spec (spec only — configuration is not in plan Tasks 6.1–6.2)
 
-- A simplified version of Home's top: `black` background, centered line 1 `CONTRA COSTA FIRE` (white, bold) over line 2 `Pediatric Dosing Guide` (`headerSubtle`), chevron stripe under the text. No other branding, no animation, no loading indicators, nothing else.
+- A simplified version of Home's top: `black` background, centered line 1 `CONTRA COSTA FIRE` (white, bold) over line 2 `Medication Dosing Guide` (`headerSubtle`), chevron stripe under the text. No other branding, no animation, no loading indicators, nothing else.
 - Configuration is flagged in §13 (the project currently generates its Info.plist with an empty `UILaunchStoryboardName`).
 
 ## 12. Screenshot plan (for Shipmaster, at listing time)

@@ -2,12 +2,17 @@
 //  Theme.swift
 //  PediDosing
 //
-//  Color and typography tokens (Task 6.1): a verbatim transcription
-//  of the SPA Designer specs (docs/designer-specs.md), which took
-//  every value from the ConFire preview stylesheet — the engine
-//  livery Kyle chose for the theme. Each token cites its spec
-//  section. Views consume these tokens only; no view names a raw
-//  color or a fixed font size. ThemeTests pins the transcription.
+//  Color and typography tokens (Task 6.1; palette reconciled in
+//  Phase 9, Kyle 2026-12-04): the values are the UNIFIED palette
+//  of the two preview copies — on Kyle's direction (2026-12-03)
+//  both previews were unified on the in-app preview's colors, and
+//  the app now follows that single source of truth, superseding
+//  the Phase 6 palette transcribed from the file preview's old
+//  stylesheet (maroon #6D0D0D family). Token names are unchanged
+//  so views did not need rewiring; several tokens now resolve to
+//  the unified values (maroon/red/arrestRed are the one unified
+//  red, differing only by appearance). docs/designer-specs.md §3
+//  records the new table. ThemeTests pins the values.
 //
 
 import SwiftUI
@@ -15,102 +20,118 @@ import UIKit
 
 enum Theme {
 
-    // MARK: - Fixed colors (spec §3.1 — same in both appearances)
+    // MARK: - Unified reds (preview --red / --red-dark)
 
     /// Branding header and defibrillation panel background.
-    /// Spec §3.1 — preview `--black`.
-    static let black = Color(hex: 0x111111)
+    /// Preview `--black`.
+    static let black = Color.dynamic(light: 0x101114, dark: 0x0B0C0E)
 
-    /// Primary action fill (RECORD buttons); AccentColor matches it.
-    /// Spec §3.1 — preview `--maroon`.
-    static let maroon = Color(hex: 0x6D0D0D)
+    /// Primary action fill (RECORD buttons); AccentColor matches
+    /// it. The unified preview `--red` — this token carried the
+    /// Phase 6 maroon (#6D0D0D) until Phase 9 superseded it.
+    static let maroon = Color.dynamic(light: 0xB5121B, dark: 0xD8232F)
 
-    /// Engine body red: RECORD pressed state, chevron stripe.
-    /// Spec §3.1 — preview `--red`.
-    static let red = Color(hex: 0xB71C1C)
+    /// The same unified red: chevron stripe, pressed states.
+    /// Preview `--red`.
+    static let red = Color.dynamic(light: 0xB5121B, dark: 0xD8232F)
 
     /// CARDIAC ARREST button fill; record-count badge fill.
-    /// Spec §3.1 — preview `--arrest`.
-    static let arrestRed = Color(hex: 0xC00000)
+    /// Preview `--red` (the arrest button is the same red, with a
+    /// `--red-dark` bottom edge).
+    static let arrestRed = Color.dynamic(light: 0xB5121B, dark: 0xD8232F)
 
     /// CARDIAC ARREST button border and bottom edge.
-    /// Spec §3.1 — preview arrest button border/shadow.
-    static let arrestRedDark = Color(hex: 0x7A0000)
+    /// Preview `--red-dark`.
+    static let arrestRedDark = Color.dynamic(light: 0x8C0E15, dark: 0xB5121B)
 
-    /// Chevron stripe; border accent on dark fills.
-    /// Spec §3.1 — preview `--gold`.
-    static let gold = Color(hex: 0xC9A227)
+    /// Chevron stripe; border accent (guide-notes panels).
+    /// Preview `--gold`.
+    static let gold = Color.dynamic(light: 0xB98A1C, dark: 0xC99B27)
 
     /// Accent text on `black` (defib headings and row labels).
-    /// Spec §3.1 — preview `--gold-lt`.
-    static let goldLight = Color(hex: 0xE6C65A)
+    /// Preview `--gold-bright`.
+    static let goldLight = Color(hex: 0xE3B83C)
 
     /// Highlight fill behind status text; never a text color.
-    /// Spec §3.1 — preview status highlight.
+    /// (Retained from Phase 6; the draw-up hero no longer uses
+    /// it — see `volumeHeroBackground`.)
     static let goldPale = Color(hex: 0xFDF3D7)
 
-    // MARK: - Dynamic colors (spec §3.1 — light / dark values)
+    /// The ADULT header block and ADULT landing button — the
+    /// preview's steel. Same in both appearances.
+    static let steel = Color(hex: 0x33383F)
 
-    /// Screen background. Spec §3.1 — preview `--paper`; dark value
-    /// is the preview's own dark surface `#1a1a1a`.
-    static let paper = Color.dynamic(light: 0xFAF7F2, dark: 0x1A1A1A)
+    // MARK: - Dynamic colors (preview :root / dark :root)
 
-    /// Row and card background. Spec §3.1 — preview `--card`; dark
-    /// value is the preview's defib row surface `#262626`.
-    static let card = Color.dynamic(light: 0xFFFFFF, dark: 0x262626)
+    /// Screen background. Preview `--bg`.
+    static let paper = Color.dynamic(light: 0xF4F2EE, dark: 0x131416)
+
+    /// Row and card background. Preview `--surface`.
+    static let card = Color.dynamic(light: 0xFFFFFF, dark: 0x1D1F23)
+
+    /// Lower-emphasis surface. Preview `--surface2`.
+    static let surface2 = Color.dynamic(light: 0xECEAE4, dark: 0x26282D)
 
     /// Primary text, including all dose and volume text.
-    /// Spec §3.1 — preview `--ink`; dark value is the preview's
-    /// text-on-dark white.
-    static let ink = Color.dynamic(light: 0x1A1A1A, dark: 0xFFFFFF)
+    /// Preview `--ink`.
+    static let ink = Color.dynamic(light: 0x17181A, dark: 0xF2F0EA)
 
     /// Secondary text (weight ranges, concentration, footer).
-    /// Spec §3.1 — preview `--muted`; dark value is the preview's
-    /// header subtitle `#cfc7ae`.
-    static let muted = Color.dynamic(light: 0x5C5648, dark: 0xCFC7AE)
+    /// Preview `--ink2`.
+    static let muted = Color.dynamic(light: 0x4C4F55, dark: 0xB6B9BF)
 
-    /// Row borders and dividers. Spec §3.1 — preview `--line`; dark
-    /// value is the preview's defib row border `#444`.
-    static let line = Color.dynamic(light: 0xDDD5C7, dark: 0x444444)
+    /// Row borders and dividers. Preview `--line`.
+    static let line = Color.dynamic(light: 0xD8D4C9, dark: 0x3A3D44)
 
-    /// The "Pediatric Dosing Guide" line and supporting text on the
-    /// black branding header. Spec §3.1 — preview header `.t2` color.
+    /// The "Medication Dosing Guide" line and supporting text on
+    /// the black branding header.
     static let headerSubtle = Color(hex: 0xCFC7AE)
 
     /// Section titles and emphasized labels on the screen
-    /// background. Spec §3.1 — light `--maroon`; dark `--gold-lt`,
-    /// the preview's heading color on dark surfaces.
-    static let accentText = Color.dynamic(light: 0x6D0D0D, dark: 0xE6C65A)
+    /// background: the unified red on light, gold-bright on dark
+    /// (the preview's heading colors).
+    static let accentText = Color.dynamic(light: 0xB5121B, dark: 0xE3B83C)
 
-    /// Guide-notes panel fill on Medication detail. Spec §3.1 —
-    /// preview notes panel; dark value equals dark `card`.
-    static let notesBackground = Color.dynamic(light: 0xFFFDF4, dark: 0x262626)
+    /// Guide-notes panel fill on medication detail: the preview's
+    /// surface color, with a gold border. Equals `card`.
+    static let notesBackground = Color.dynamic(light: 0xFFFFFF, dark: 0x1D1F23)
 
-    // MARK: - PediTape band colors (spec §3.2)
+    /// Draw-up volume hero fill on medication detail — the
+    /// preview's .volhero: pale red with a red border on light,
+    /// deep red-black on dark.
+    static let volumeHeroBackground = Color.dynamic(light: 0xFDF0F0, dark: 0x2A1517)
+
+    // MARK: - PediTape band colors (unified preview BAND_COLORS)
 
     /// The band's color, matched by name substring (the synthetic
     /// fixture's Testred/Testblue/Testgreen resolve to Red/Blue/
-    /// Green). Unknown names fall back to Gray. Spec §3.2.
+    /// Green). The 40 kg / 45 kg rows use the White treatment, as
+    /// in the previews. Unknown names fall back to Gray.
     static func bandColor(for colorName: String) -> Color {
         switch band(for: colorName) {
-        case .gray: return Color(hex: 0x9E9E9E)
-        case .pink: return Color(hex: 0xF48FB1)
-        case .red: return Color(hex: 0xE53935)
-        case .purple: return Color(hex: 0x8E24AA)
-        case .yellow: return Color(hex: 0xFDD835)
-        case .white: return Color(hex: 0xEEEEEE)
-        case .blue: return Color(hex: 0x1E88E5)
-        case .orange: return Color(hex: 0xFB8C00)
-        case .green: return Color(hex: 0x43A047)
+        case .gray: return Color(hex: 0x8A8D8F)
+        case .pink: return Color(hex: 0xD6336C)
+        case .red: return Color(hex: 0xC1272D)
+        case .purple: return Color(hex: 0x6C3483)
+        case .yellow: return Color(hex: 0xF2C200)
+        case .white: return Color(hex: 0xF4F4F2)
+        case .blue: return Color(hex: 0x1F6FB2)
+        case .orange: return Color(hex: 0xE67E22)
+        case .green: return Color(hex: 0x2E8B57)
         }
     }
 
-    /// The text color to pair with a solid band color — white only
-    /// on Purple, black on every other band (spec §3.2's computed
-    /// higher-contrast pairing). Band identity is never carried by
-    /// color alone; the band's name is always shown as text (§9.5).
+    /// The text color paired with a solid band color in the
+    /// unified table: white on every band except Yellow
+    /// (#1C1A05) and White / 40 kg / 45 kg (#17181A). Band
+    /// identity is never carried by color alone; the band's name
+    /// is always shown as text.
     static func onBandColor(for colorName: String) -> Color {
-        band(for: colorName) == .purple ? .white : .black
+        switch band(for: colorName) {
+        case .yellow: return Color(hex: 0x1C1A05)
+        case .white: return Color(hex: 0x17181A)
+        default: return .white
+        }
     }
 
     private enum Band {
@@ -119,6 +140,7 @@ enum Theme {
 
     private static func band(for colorName: String) -> Band {
         let name = colorName.lowercased()
+        if name.contains("kg") { return .white }
         if name.contains("purple") { return .purple }
         if name.contains("pink") { return .pink }
         if name.contains("yellow") { return .yellow }
@@ -167,11 +189,12 @@ enum Theme {
 
 // MARK: - Branding components (spec §5)
 
-/// The Home screen's branding header (spec §5): a black band —
-/// "CONTRA COSTA FIRE" over "Pediatric Dosing Guide", Kyle's exact
-/// copy — with the red-and-gold ConFire chevron stripe directly
-/// under it. Shown on Home only; screens inside the stack keep
-/// their navigation titles.
+/// The branding header (spec §5): a black band —
+/// "CONTRA COSTA FIRE" over "Medication Dosing Guide" (Kyle's
+/// copy, 2026-12-03 — the subline covers both the pediatric and
+/// adult sections) — with the red-and-gold ConFire chevron stripe
+/// directly under it. Shown on the landing screen; screens inside
+/// the stack keep their navigation titles.
 struct BrandingHeaderView: View {
 
     var body: some View {
@@ -181,7 +204,7 @@ struct BrandingHeaderView: View {
                     .font(Theme.Typography.screenTitle)
                     .tracking(0.4)
                     .foregroundStyle(.white)
-                Text("Pediatric Dosing Guide")
+                Text("Medication Dosing Guide")
                     .font(Theme.Typography.secondary)
                     .foregroundStyle(Theme.headerSubtle)
             }
@@ -195,7 +218,7 @@ struct BrandingHeaderView: View {
         }
         // One VoiceOver element for the whole band (spec §9.3).
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Contra Costa Fire. Pediatric Dosing Guide.")
+        .accessibilityLabel("Contra Costa Fire. Medication Dosing Guide.")
     }
 }
 

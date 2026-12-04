@@ -2,14 +2,15 @@
 //  ThemeTests.swift
 //  PediDosingTests
 //
-//  Theme token cases (Task 6.1): the tokens in Theme.swift are a
-//  verbatim transcription of the SPA Designer specs
-//  (docs/designer-specs.md §3), which took every hex from the ConFire
-//  preview stylesheet — so these tests pin the transcription: each
-//  token must resolve to the spec's hex in the stated appearance,
-//  band colors must match the spec's PediTape table, and the text
-//  pairs the design relies on must meet the WCAG AA ratios the spec
-//  requires (§3.3 / §9.6). No clinical values appear in these tests.
+//  Theme token cases (Task 6.1; palette reconciled in Phase 9):
+//  the tokens in Theme.swift carry the UNIFIED preview palette —
+//  the values both preview copies were unified on at Kyle's
+//  direction (2026-12-03), recorded in docs/designer-specs.md §3.
+//  These tests pin the values: each token must resolve to the
+//  unified hex in the stated appearance, band colors must match
+//  the unified BAND_COLORS table (with its paired foregrounds),
+//  and the text pairs the design relies on must meet WCAG AA.
+//  No clinical values appear in these tests.
 //
 
 import SwiftUI
@@ -80,84 +81,107 @@ final class ThemeTests: XCTestCase {
         return (lighter + 0.05) / (darker + 0.05)
     }
 
-    // MARK: - Fixed tokens (spec §3.1)
+    // MARK: - Unified reds and fixed tokens
 
-    func testFixedTokensMatchSpecHex() {
-        assertColor(Theme.black, equalsHex: 0x111111)
-        assertColor(Theme.maroon, equalsHex: 0x6D0D0D)
-        assertColor(Theme.red, equalsHex: 0xB71C1C)
-        assertColor(Theme.arrestRed, equalsHex: 0xC00000)
-        assertColor(Theme.arrestRedDark, equalsHex: 0x7A0000)
-        assertColor(Theme.gold, equalsHex: 0xC9A227)
-        assertColor(Theme.goldLight, equalsHex: 0xE6C65A)
+    func testUnifiedRedTokensMatchPreview() {
+        // The one unified red, in both appearances.
+        for token in [Theme.maroon, Theme.red, Theme.arrestRed] {
+            assertColor(token, equalsHex: 0xB5121B, style: .light)
+            assertColor(token, equalsHex: 0xD8232F, style: .dark)
+        }
+        assertColor(Theme.arrestRedDark, equalsHex: 0x8C0E15, style: .light)
+        assertColor(Theme.arrestRedDark, equalsHex: 0xB5121B, style: .dark)
+
+        assertColor(Theme.black, equalsHex: 0x101114, style: .light)
+        assertColor(Theme.black, equalsHex: 0x0B0C0E, style: .dark)
+
+        assertColor(Theme.gold, equalsHex: 0xB98A1C, style: .light)
+        assertColor(Theme.gold, equalsHex: 0xC99B27, style: .dark)
+        assertColor(Theme.goldLight, equalsHex: 0xE3B83C, style: .light)
+        assertColor(Theme.goldLight, equalsHex: 0xE3B83C, style: .dark)
         assertColor(Theme.goldPale, equalsHex: 0xFDF3D7)
-        // Fixed tokens do not change with the appearance.
-        assertColor(Theme.arrestRed, equalsHex: 0xC00000, style: .dark)
-        assertColor(Theme.maroon, equalsHex: 0x6D0D0D, style: .dark)
+        assertColor(Theme.steel, equalsHex: 0x33383F, style: .light)
+        assertColor(Theme.steel, equalsHex: 0x33383F, style: .dark)
     }
 
-    // MARK: - Dynamic tokens (spec §3.1)
+    // MARK: - Dynamic tokens
 
-    func testDynamicTokensMatchSpecInLightAndDark() {
-        assertColor(Theme.paper, equalsHex: 0xFAF7F2, style: .light)
-        assertColor(Theme.paper, equalsHex: 0x1A1A1A, style: .dark)
+    func testDynamicTokensMatchUnifiedPalette() {
+        assertColor(Theme.paper, equalsHex: 0xF4F2EE, style: .light)
+        assertColor(Theme.paper, equalsHex: 0x131416, style: .dark)
 
         assertColor(Theme.card, equalsHex: 0xFFFFFF, style: .light)
-        assertColor(Theme.card, equalsHex: 0x262626, style: .dark)
+        assertColor(Theme.card, equalsHex: 0x1D1F23, style: .dark)
 
-        assertColor(Theme.ink, equalsHex: 0x1A1A1A, style: .light)
-        assertColor(Theme.ink, equalsHex: 0xFFFFFF, style: .dark)
+        assertColor(Theme.surface2, equalsHex: 0xECEAE4, style: .light)
+        assertColor(Theme.surface2, equalsHex: 0x26282D, style: .dark)
 
-        assertColor(Theme.muted, equalsHex: 0x5C5648, style: .light)
-        assertColor(Theme.muted, equalsHex: 0xCFC7AE, style: .dark)
+        assertColor(Theme.ink, equalsHex: 0x17181A, style: .light)
+        assertColor(Theme.ink, equalsHex: 0xF2F0EA, style: .dark)
 
-        assertColor(Theme.line, equalsHex: 0xDDD5C7, style: .light)
-        assertColor(Theme.line, equalsHex: 0x444444, style: .dark)
+        assertColor(Theme.muted, equalsHex: 0x4C4F55, style: .light)
+        assertColor(Theme.muted, equalsHex: 0xB6B9BF, style: .dark)
+
+        assertColor(Theme.line, equalsHex: 0xD8D4C9, style: .light)
+        assertColor(Theme.line, equalsHex: 0x3A3D44, style: .dark)
 
         assertColor(Theme.headerSubtle, equalsHex: 0xCFC7AE, style: .light)
         assertColor(Theme.headerSubtle, equalsHex: 0xCFC7AE, style: .dark)
 
-        assertColor(Theme.accentText, equalsHex: 0x6D0D0D, style: .light)
-        assertColor(Theme.accentText, equalsHex: 0xE6C65A, style: .dark)
+        assertColor(Theme.accentText, equalsHex: 0xB5121B, style: .light)
+        assertColor(Theme.accentText, equalsHex: 0xE3B83C, style: .dark)
 
-        assertColor(Theme.notesBackground, equalsHex: 0xFFFDF4, style: .light)
-        assertColor(Theme.notesBackground, equalsHex: 0x262626, style: .dark)
+        assertColor(Theme.notesBackground, equalsHex: 0xFFFFFF, style: .light)
+        assertColor(Theme.notesBackground, equalsHex: 0x1D1F23, style: .dark)
+
+        assertColor(Theme.volumeHeroBackground, equalsHex: 0xFDF0F0, style: .light)
+        assertColor(Theme.volumeHeroBackground, equalsHex: 0x2A1517, style: .dark)
     }
 
-    // MARK: - Band colors (spec §3.2)
+    // MARK: - Band colors (unified BAND_COLORS)
 
-    func testBandColorsMatchSpec() {
-        assertColor(Theme.bandColor(for: "Gray"), equalsHex: 0x9E9E9E)
-        assertColor(Theme.bandColor(for: "Pink"), equalsHex: 0xF48FB1)
-        assertColor(Theme.bandColor(for: "Red"), equalsHex: 0xE53935)
-        assertColor(Theme.bandColor(for: "Purple"), equalsHex: 0x8E24AA)
-        assertColor(Theme.bandColor(for: "Yellow"), equalsHex: 0xFDD835)
-        assertColor(Theme.bandColor(for: "White"), equalsHex: 0xEEEEEE)
-        assertColor(Theme.bandColor(for: "Blue"), equalsHex: 0x1E88E5)
-        assertColor(Theme.bandColor(for: "Orange"), equalsHex: 0xFB8C00)
-        assertColor(Theme.bandColor(for: "Green"), equalsHex: 0x43A047)
+    func testBandColorsMatchUnifiedTable() {
+        assertColor(Theme.bandColor(for: "Gray"), equalsHex: 0x8A8D8F)
+        assertColor(Theme.bandColor(for: "Pink"), equalsHex: 0xD6336C)
+        assertColor(Theme.bandColor(for: "Red"), equalsHex: 0xC1272D)
+        assertColor(Theme.bandColor(for: "Purple"), equalsHex: 0x6C3483)
+        assertColor(Theme.bandColor(for: "Yellow"), equalsHex: 0xF2C200)
+        assertColor(Theme.bandColor(for: "White"), equalsHex: 0xF4F4F2)
+        assertColor(Theme.bandColor(for: "Blue"), equalsHex: 0x1F6FB2)
+        assertColor(Theme.bandColor(for: "Orange"), equalsHex: 0xE67E22)
+        assertColor(Theme.bandColor(for: "Green"), equalsHex: 0x2E8B57)
     }
 
     func testBandColorFallsBackToGrayForUnknownNames() {
-        assertColor(Theme.bandColor(for: "Brown"), equalsHex: 0x9E9E9E)
+        assertColor(Theme.bandColor(for: "Brown"), equalsHex: 0x8A8D8F)
     }
 
     func testBandColorMatchesFixtureNames() {
-        // The synthetic fixture's invented bands resolve by substring,
-        // as the spec requires (Testred/Testblue/Testgreen are the
-        // only colors the app shows until Phase 7).
-        assertColor(Theme.bandColor(for: "Testred"), equalsHex: 0xE53935)
-        assertColor(Theme.bandColor(for: "Testblue"), equalsHex: 0x1E88E5)
-        assertColor(Theme.bandColor(for: "Testgreen"), equalsHex: 0x43A047)
+        // The synthetic fixture's invented bands resolve by substring
+        // (Testred/Testblue/Testgreen are the only colors the app
+        // shows until Phase 7).
+        assertColor(Theme.bandColor(for: "Testred"), equalsHex: 0xC1272D)
+        assertColor(Theme.bandColor(for: "Testblue"), equalsHex: 0x1F6FB2)
+        assertColor(Theme.bandColor(for: "Testgreen"), equalsHex: 0x2E8B57)
     }
 
-    func testOnBandForegroundsMatchSpec() {
-        // Spec §3.2: white text only on Purple; black on every other
-        // band (the higher-contrast pairing in each case).
-        assertColor(Theme.onBandColor(for: "Purple"), equalsHex: 0xFFFFFF)
-        for name in ["Gray", "Pink", "Red", "Yellow", "White", "Blue", "Orange", "Green"] {
-            assertColor(Theme.onBandColor(for: name), equalsHex: 0x000000)
+    func testWeightRowsUseTheWhiteBandTreatment() {
+        // Kyle (2026-12-03): the 40 kg and 45 kg rows use a white
+        // color square, like the White band.
+        assertColor(Theme.bandColor(for: "40 kg"), equalsHex: 0xF4F4F2)
+        assertColor(Theme.bandColor(for: "45 kg"), equalsHex: 0xF4F4F2)
+        assertColor(Theme.onBandColor(for: "40 kg"), equalsHex: 0x17181A)
+        assertColor(Theme.onBandColor(for: "45 kg"), equalsHex: 0x17181A)
+    }
+
+    func testOnBandForegroundsMatchUnifiedTable() {
+        // White text on every band except Yellow and White, which
+        // pair with dark text.
+        for name in ["Gray", "Pink", "Red", "Purple", "Blue", "Orange", "Green"] {
+            assertColor(Theme.onBandColor(for: name), equalsHex: 0xFFFFFF)
         }
+        assertColor(Theme.onBandColor(for: "Yellow"), equalsHex: 0x1C1A05)
+        assertColor(Theme.onBandColor(for: "White"), equalsHex: 0x17181A)
     }
 
     // MARK: - Contrast requirements (spec §3.3 / §9.6)
@@ -177,17 +201,29 @@ final class ThemeTests: XCTestCase {
     }
 
     func testButtonLabelContrastMeetsAA() {
-        // RECORD label (white on maroon) is normal text: >= 4.5:1.
-        XCTAssertGreaterThanOrEqual(contrastRatio(.white, Theme.maroon), 4.5)
+        // RECORD label (white on the unified red) is normal text:
+        // >= 4.5:1 in both appearances.
+        XCTAssertGreaterThanOrEqual(contrastRatio(.white, Theme.maroon, style: .light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(.white, Theme.maroon, style: .dark), 4.5)
         // CARDIAC ARREST label (white on arrestRed) is large text:
         // >= 3:1 per spec §9.6.
-        XCTAssertGreaterThanOrEqual(contrastRatio(.white, Theme.arrestRed), 3.0)
+        XCTAssertGreaterThanOrEqual(contrastRatio(.white, Theme.arrestRed, style: .light), 3.0)
+        XCTAssertGreaterThanOrEqual(contrastRatio(.white, Theme.arrestRed, style: .dark), 3.0)
     }
 
     func testHeaderTextContrastMeetsAA() {
         // Both branding lines sit on the black header band.
-        XCTAssertGreaterThanOrEqual(contrastRatio(.white, Theme.black), 4.5)
-        XCTAssertGreaterThanOrEqual(contrastRatio(Theme.headerSubtle, Theme.black), 4.5)
-        XCTAssertGreaterThanOrEqual(contrastRatio(Theme.goldLight, Theme.black), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(.white, Theme.black, style: .light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(Theme.headerSubtle, Theme.black, style: .light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(Theme.goldLight, Theme.black, style: .light), 4.5)
+    }
+
+    func testVolumeHeroContrastMeetsAA() {
+        // The draw-up number is ink on the hero fill, both
+        // appearances; the "Draw up" label is the unified red.
+        XCTAssertGreaterThanOrEqual(contrastRatio(Theme.ink, Theme.volumeHeroBackground, style: .light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(Theme.ink, Theme.volumeHeroBackground, style: .dark), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(Theme.maroon, Theme.volumeHeroBackground, style: .light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(Theme.maroon, Theme.volumeHeroBackground, style: .dark), 4.5)
     }
 }
