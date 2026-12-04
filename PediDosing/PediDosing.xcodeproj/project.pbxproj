@@ -26,7 +26,13 @@
 		00AA00000000000000000071 /* ColorDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000061 /* ColorDetailView.swift */; };
 		00AA00000000000000000072 /* MedicationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000062 /* MedicationDetailView.swift */; };
 		00AA00000000000000000073 /* CardiacArrestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000063 /* CardiacArrestView.swift */; };
+		00AA000000000000000000C3 /* LandingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000C2 /* LandingView.swift */; };
+		00AA000000000000000000C5 /* ArrestTimerSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000C4 /* ArrestTimerSection.swift */; };
+		00AA000000000000000000C7 /* AdultMedicationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000C6 /* AdultMedicationListView.swift */; };
+		00AA000000000000000000C9 /* AdultMedicationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000C8 /* AdultMedicationDetailView.swift */; };
+		00AA000000000000000000CB /* AdultCardiacArrestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000CA /* AdultCardiacArrestView.swift */; };
 		00AA00000000000000000074 /* FlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000064 /* FlowUITests.swift */; };
+		00AA00000000000000000075 /* AdultFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000065 /* AdultFlowUITests.swift */; };
 		00AA00000000000000000090 /* LogModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000080 /* LogModels.swift */; };
 		00AA00000000000000000091 /* LogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000081 /* LogStore.swift */; };
 		00AA00000000000000000092 /* LogStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000082 /* LogStoreTests.swift */; };
@@ -90,7 +96,13 @@
 		00AA00000000000000000061 /* ColorDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorDetailView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000062 /* MedicationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationDetailView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000063 /* CardiacArrestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardiacArrestView.swift; sourceTree = "<group>"; };
+		00AA000000000000000000C2 /* LandingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LandingView.swift; sourceTree = "<group>"; };
+		00AA000000000000000000C4 /* ArrestTimerSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrestTimerSection.swift; sourceTree = "<group>"; };
+		00AA000000000000000000C6 /* AdultMedicationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdultMedicationListView.swift; sourceTree = "<group>"; };
+		00AA000000000000000000C8 /* AdultMedicationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdultMedicationDetailView.swift; sourceTree = "<group>"; };
+		00AA000000000000000000CA /* AdultCardiacArrestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdultCardiacArrestView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000064 /* FlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowUITests.swift; sourceTree = "<group>"; };
+		00AA00000000000000000065 /* AdultFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdultFlowUITests.swift; sourceTree = "<group>"; };
 		00AA00000000000000000080 /* LogModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogModels.swift; sourceTree = "<group>"; };
 		00AA00000000000000000081 /* LogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogStore.swift; sourceTree = "<group>"; };
 		00AA00000000000000000082 /* LogStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogStoreTests.swift; sourceTree = "<group>"; };
@@ -226,6 +238,11 @@
 				00AA00000000000000000083 /* CallLogView.swift */,
 				00AA00000000000000000084 /* PastLogsView.swift */,
 				00AA000000000000000000C0 /* Theme.swift */,
+				00AA000000000000000000C2 /* LandingView.swift */,
+				00AA000000000000000000C4 /* ArrestTimerSection.swift */,
+				00AA000000000000000000C6 /* AdultMedicationListView.swift */,
+				00AA000000000000000000C8 /* AdultMedicationDetailView.swift */,
+				00AA000000000000000000CA /* AdultCardiacArrestView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -272,6 +289,7 @@
 				00AA00000000000000000008 /* PediDosingUITests.swift */,
 				00AA00000000000000000009 /* PediDosingUITestsLaunchTests.swift */,
 				00AA00000000000000000064 /* FlowUITests.swift */,
+				00AA00000000000000000065 /* AdultFlowUITests.swift */,
 			);
 			path = PediDosingUITests;
 			sourceTree = "<group>";
@@ -421,6 +439,11 @@
 				00AA00000000000000000071 /* ColorDetailView.swift in Sources */,
 				00AA00000000000000000072 /* MedicationDetailView.swift in Sources */,
 				00AA00000000000000000073 /* CardiacArrestView.swift in Sources */,
+				00AA000000000000000000C3 /* LandingView.swift in Sources */,
+				00AA000000000000000000C5 /* ArrestTimerSection.swift in Sources */,
+				00AA000000000000000000C7 /* AdultMedicationListView.swift in Sources */,
+				00AA000000000000000000C9 /* AdultMedicationDetailView.swift in Sources */,
+				00AA000000000000000000CB /* AdultCardiacArrestView.swift in Sources */,
 				00AA00000000000000000090 /* LogModels.swift in Sources */,
 				00AA00000000000000000091 /* LogStore.swift in Sources */,
 				00AA000000000000000000B1 /* NEMSISExporter.swift in Sources */,
@@ -461,6 +484,7 @@
 				00AA0000000000000000000E /* PediDosingUITests.swift in Sources */,
 				00AA0000000000000000000F /* PediDosingUITestsLaunchTests.swift in Sources */,
 				00AA00000000000000000074 /* FlowUITests.swift in Sources */,
+				00AA00000000000000000075 /* AdultFlowUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

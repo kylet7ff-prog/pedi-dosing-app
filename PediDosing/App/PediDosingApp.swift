@@ -10,6 +10,9 @@
 //  store (Task 4.1, injected here as deferred from Task 3.1) is
 //  injected alongside it, and its in-progress call is restored at
 //  launch so a relaunch mid-call resumes the same call (Task 4.5).
+//  Phase 9 adds the adult guide store (bundled adult data, loaded
+//  and validated at launch the same way) and roots the UI at the
+//  landing page (PEDIATRIC / ADULT).
 //
 
 import SwiftUI
@@ -18,12 +21,17 @@ import SwiftUI
 struct PediDosingApp: App {
 
     private let guideStore: GuideStore
+    private let adultGuideStore: AdultGuideStore
     private let logStore: LogStore
 
     init() {
         let store = GuideStore(storageURL: Self.guideStorageURL())
         store.loadInitialGuide()
         guideStore = store
+
+        let adultStore = AdultGuideStore()
+        try? adultStore.loadBundled()
+        adultGuideStore = adultStore
 
         logStore = LogStore(directory: Self.logsDirectory())
         logStore.restoreCurrentLog()
@@ -36,8 +44,9 @@ struct PediDosingApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeColorListView()
+            LandingView()
                 .environment(guideStore)
+                .environment(adultGuideStore)
                 .environment(logStore)
         }
     }

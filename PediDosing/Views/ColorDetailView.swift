@@ -34,15 +34,9 @@ struct ColorDetailView: View {
             NavigationLink {
                 CardiacArrestView(color: color)
             } label: {
-                Text("CARDIAC ARREST")
-                    .font(Theme.Typography.arrestButton)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(Theme.arrestRed, in: RoundedRectangle(cornerRadius: 14))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(Theme.arrestRedDark, lineWidth: 3)
-                    }
+                // The shared button face (Theme.swift), identical
+                // to the adult page's arrest button (Phase 9).
+                CardiacArrestButtonLabel()
             }
             .accessibilityIdentifier("cardiacArrestButton")
             .accessibilityLabel("Cardiac Arrest")
@@ -57,7 +51,7 @@ struct ColorDetailView: View {
                         MedicationDetailView(medication: medication, color: color)
                     } label: {
                         HStack {
-                            Text(medication.name)
+                            Text(MedicationDisplayName.displayName(forMedicationName: medication.name))
                                 .font(Theme.Typography.medicationButton)
                                 .foregroundStyle(Theme.ink)
                             Spacer()

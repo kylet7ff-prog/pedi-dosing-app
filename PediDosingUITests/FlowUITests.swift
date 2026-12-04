@@ -2,8 +2,10 @@
 //  FlowUITests.swift
 //  PediDosingUITests
 //
-//  End-to-end flow tests (Phase 3): launch → color list → color detail
-//  → medication detail / cardiac arrest view. The app under test runs
+//  End-to-end flow tests (Phase 3): launch → landing page → color
+//  list → color detail → medication detail / cardiac arrest view.
+//  (Phase 9 made the landing page the root; the pediatric tests
+//  enter through its PEDIATRIC button.) The app under test runs
 //  on the synthetic FIXTURE-0 guide bundled with it — no clinical
 //  values appear in these tests.
 //
@@ -16,12 +18,31 @@ final class FlowUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    // Task 3.1: the app launches straight to the home color list, with
-    // the active guide's version and date in the footer.
+    /// Enters the pediatric section from the landing page
+    /// (Phase 9). The pediatric tests assume the app has already
+    /// been launched.
     @MainActor
-    func testAppLaunchesToColorList() throws {
+    private func enterPediatric(_ app: XCUIApplication) {
+        let pediatric = app.buttons["pediatricButton"]
+        XCTAssertTrue(pediatric.waitForExistence(timeout: 5))
+        pediatric.tap()
+    }
+
+    // Task 3.1, as amended by Phase 9 (Kyle, 2026-12-03): the app
+    // launches to the landing page — PEDIATRIC and ADULT buttons,
+    // no subtitle text — and PEDIATRIC leads to the home color
+    // list, with the active guide's version and date in the footer.
+    @MainActor
+    func testAppLaunchesToLandingThenColorList() throws {
         let app = XCUIApplication()
         app.launch()
+
+        let pediatric = app.buttons["pediatricButton"]
+        XCTAssertTrue(pediatric.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["adultButton"].exists)
+        XCTAssertTrue(app.staticTexts["CONTRA COSTA FIRE"].exists)
+
+        pediatric.tap()
 
         let listExists = app.collectionViews.firstMatch.waitForExistence(timeout: 5)
             || app.tables.firstMatch.exists
@@ -34,6 +55,7 @@ final class FlowUITests: XCTestCase {
     func testColorsListedSmallestToLargest() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let testred = app.staticTexts["Testred"]
         let testblue = app.staticTexts["Testblue"]
@@ -55,6 +77,7 @@ final class FlowUITests: XCTestCase {
     func testCardiacArrestButtonIsBelowBandHeaderOnColorScreen() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -78,6 +101,7 @@ final class FlowUITests: XCTestCase {
     func testMedicationDetailShowsDoseAndVolume() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -104,6 +128,7 @@ final class FlowUITests: XCTestCase {
     func testMedicationDetailHeaderShowsMedicationAndBand() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -132,6 +157,7 @@ final class FlowUITests: XCTestCase {
     func testArrestViewShowsOnlyArrestMedications() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -160,6 +186,7 @@ final class FlowUITests: XCTestCase {
     func testArrestViewAutoStartsTimerWhenOpened() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -201,6 +228,7 @@ final class FlowUITests: XCTestCase {
     func testArrestTimerQuickTapOnStartDoesNotRestartTimer() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -240,6 +268,7 @@ final class FlowUITests: XCTestCase {
     func testArrestViewOmitsDefibSectionWhenNoVerifiedData() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let thirdColor = app.staticTexts["Testgreen"]
         XCTAssertTrue(thirdColor.waitForExistence(timeout: 5))
@@ -262,6 +291,7 @@ final class FlowUITests: XCTestCase {
     func testRecordButtonAddsRecordToCurrentLog() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -288,6 +318,7 @@ final class FlowUITests: XCTestCase {
     func testArrestViewRecordButtonAddsRecordToCurrentLog() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -313,6 +344,7 @@ final class FlowUITests: XCTestCase {
     func testRecordedDoseAppearsInCurrentCallLog() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -346,6 +378,7 @@ final class FlowUITests: XCTestCase {
     func testStartNewCallKeepsOldLogInPastCalls() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         // Record a dose so the current call has content.
         let firstColor = app.staticTexts["Testred"]
@@ -399,6 +432,7 @@ final class FlowUITests: XCTestCase {
     func testDeletePastLogRemovesItFromList() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         // Create a past log: record a dose, then end the call.
         let firstColor = app.staticTexts["Testred"]
@@ -466,6 +500,7 @@ final class FlowUITests: XCTestCase {
     func testDefibrillationSectionHasNoRecordButtons() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -495,6 +530,7 @@ final class FlowUITests: XCTestCase {
     func testExportButtonsPresentOnLogView() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         // Record a dose so the current call has content to export.
         let firstColor = app.staticTexts["Testred"]
@@ -537,6 +573,7 @@ final class FlowUITests: XCTestCase {
             "UICTContentSizeCategoryAccessibilityXXXL",
         ]
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -566,6 +603,7 @@ final class FlowUITests: XCTestCase {
             "UICTContentSizeCategoryAccessibilityXXXL",
         ]
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -602,6 +640,7 @@ final class FlowUITests: XCTestCase {
     func testColorScreenShowsMedicationNamesOnly() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -621,6 +660,7 @@ final class FlowUITests: XCTestCase {
     func testCardiacArrestButtonHasVoiceOverLabel() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -637,6 +677,7 @@ final class FlowUITests: XCTestCase {
     func testRecordDoseButtonHasVoiceOverLabel() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -658,6 +699,7 @@ final class FlowUITests: XCTestCase {
     func testColorRowHasVoiceOverLabel() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let predicate = NSPredicate(format: "label == %@", "Testred, 1 to 2 kilograms")
         let asButton = app.buttons.containing(predicate).firstMatch
@@ -672,6 +714,7 @@ final class FlowUITests: XCTestCase {
     func testArrestViewRecordButtonsMeetMinimumTapHeight() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
@@ -694,6 +737,7 @@ final class FlowUITests: XCTestCase {
     func testEdgeSwipeGoesBackOneLevel() throws {
         let app = XCUIApplication()
         app.launch()
+        enterPediatric(app)
 
         let firstColor = app.staticTexts["Testred"]
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))

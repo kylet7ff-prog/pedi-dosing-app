@@ -189,6 +189,26 @@ enum Theme {
 
 // MARK: - Branding components (spec §5)
 
+/// The red CARDIAC ARREST button face, shared by the color
+/// detail screen and the adult medications page (Phase 9) so the
+/// button is identical in both sections — the previews were
+/// unified the same way at Kyle's direction.
+struct CardiacArrestButtonLabel: View {
+
+    var body: some View {
+        Text("CARDIAC ARREST")
+            .font(Theme.Typography.arrestButton)
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 72)
+            .background(Theme.arrestRed, in: RoundedRectangle(cornerRadius: 14))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(Theme.arrestRedDark, lineWidth: 3)
+            }
+    }
+}
+
 /// The branding header (spec §5): a black band —
 /// "CONTRA COSTA FIRE" over "Medication Dosing Guide" (Kyle's
 /// copy, 2026-12-03 — the subline covers both the pediatric and

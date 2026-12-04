@@ -30,6 +30,14 @@ struct MedicationDetailView: View {
     @Environment(LogStore.self) private var logStore
     @State private var lastRecordedAt: Date?
 
+    /// The displayed name — the guide name plus Kyle's ratio
+    /// label for the Epinephrine entries (Phase 9). Used in the
+    /// header, the navigation title, and the recorded log entry,
+    /// matching the previews.
+    private var displayName: String {
+        MedicationDisplayName.displayName(forMedicationName: medication.name)
+    }
+
     var body: some View {
         // The band-color header is pinned above the scrolling
         // column, so the medication and its band stay identified at
@@ -116,7 +124,7 @@ struct MedicationDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
                     .accessibilityIdentifier("recordDoseButton")
-                    .accessibilityLabel("Record \(medication.name)")
+                    .accessibilityLabel("Record \(displayName)")
                 }
                 .padding()
                 .frame(maxWidth: 800, alignment: .leading)
@@ -124,7 +132,7 @@ struct MedicationDetailView: View {
             }
         }
         .background(Theme.paper)
-        .navigationTitle(medication.name)
+        .navigationTitle(displayName)
     }
 
     /// The medication header: the medication name over the band
@@ -135,7 +143,7 @@ struct MedicationDetailView: View {
     /// so the band is always named as text).
     private var medicationHeader: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(medication.name)
+            Text(displayName)
                 .font(Theme.Typography.screenTitle)
                 .foregroundStyle(Theme.onBandColor(for: color.colorName))
             Text(bandLineText)
@@ -148,7 +156,7 @@ struct MedicationDetailView: View {
         .background(Theme.bandColor(for: color.colorName))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("medicationDetailHeader")
-        .accessibilityLabel("\(medication.name), \(color.colorName), \(Int(color.minWeightKg)) to \(Int(color.maxWeightKg)) kilograms")
+        .accessibilityLabel("\(displayName), \(color.colorName), \(Int(color.minWeightKg)) to \(Int(color.maxWeightKg)) kilograms")
     }
 
     private var bandLineText: String {
@@ -175,7 +183,7 @@ struct MedicationDetailView: View {
             timestamp: Date(),
             kind: .medication,
             colorName: color.colorName,
-            medicationName: medication.name,
+            medicationName: displayName,
             doseText: dose.doseText,
             volumeText: dose.volumeText,
             joulesText: nil
