@@ -11,7 +11,9 @@
 //  buttons append the displayed dose with the exact tap time to the
 //  current call log (Task 4.2); the shock record buttons do the same
 //  for each displayed shock's joules text (Task 4.4), and exist only
-//  where the Defibrillation section itself is shown.
+//  where the Defibrillation section itself is shown. Colors and type
+//  come from Theme (Task 6.1): the Defibrillation section is the
+//  spec §6.4 dark panel — black rows, goldLight labels, white joules.
 //
 
 import SwiftUI
@@ -29,58 +31,94 @@ struct CardiacArrestView: View {
             if let lastRecordedAt {
                 Section {
                     Text("Recorded \(lastRecordedAt.formatted(date: .omitted, time: .standard))")
-                        .font(.headline)
+                        .font(Theme.Typography.rowTitle)
+                        .foregroundStyle(Theme.ink)
                         .accessibilityIdentifier("recordConfirmation")
                 }
             }
-            Section("Cardiac Arrest Medications") {
+            Section {
                 ForEach(arrestDoses, id: \.medication.name) { entry in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(entry.medication.name)
-                            .font(.headline)
+                            .font(Theme.Typography.rowTitle)
+                            .foregroundStyle(Theme.ink)
                         Text(entry.dose.doseText)
-                            .font(.title2)
-                            .fontWeight(.bold)
+                            .font(Theme.Typography.volume)
+                            .foregroundStyle(Theme.ink)
                         if let volumeText = entry.dose.volumeText {
                             Text("Draw up \(volumeText)")
+                                .font(Theme.Typography.body)
+                                .foregroundStyle(Theme.muted)
                         }
                         Button("RECORD") {
                             recordMedication(entry)
                         }
+                        .buttonStyle(.plain)
+                        .font(Theme.Typography.recordButton)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
                         .accessibilityIdentifier("recordDoseButton")
                     }
                     .frame(minHeight: 56)
                 }
+            } header: {
+                Text("Cardiac Arrest Medications")
+                    .font(Theme.Typography.sectionTitle)
+                    .foregroundStyle(Theme.accentText)
             }
             if let defib {
-                Section("Defibrillation") {
+                Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("First shock")
-                            .font(.headline)
+                            .font(Theme.Typography.rowTitle)
+                            .foregroundStyle(Theme.goldLight)
                         Text(defib.firstShockText)
-                            .font(.title2)
-                            .fontWeight(.bold)
+                            .font(Theme.Typography.volume)
+                            .foregroundStyle(.white)
                         Button("RECORD") {
                             recordShock(joulesText: defib.firstShockText)
                         }
+                        .buttonStyle(.plain)
+                        .font(Theme.Typography.recordButton)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
                         .accessibilityIdentifier("recordFirstShockButton")
                     }
                     .frame(minHeight: 56)
+                    .listRowBackground(Theme.black)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Subsequent shocks")
-                            .font(.headline)
+                            .font(Theme.Typography.rowTitle)
+                            .foregroundStyle(Theme.goldLight)
                         Text(defib.subsequentShockText)
-                            .font(.title2)
-                            .fontWeight(.bold)
+                            .font(Theme.Typography.volume)
+                            .foregroundStyle(.white)
                         Button("RECORD") {
                             recordShock(joulesText: defib.subsequentShockText)
                         }
+                        .buttonStyle(.plain)
+                        .font(Theme.Typography.recordButton)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
                         .accessibilityIdentifier("recordSubsequentShockButton")
                     }
                     .frame(minHeight: 56)
+                    .listRowBackground(Theme.black)
+                } header: {
+                    Text("Defibrillation")
+                        .font(Theme.Typography.sectionTitle)
+                        .foregroundStyle(Theme.accentText)
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.paper)
         .navigationTitle("Cardiac Arrest")
     }
 

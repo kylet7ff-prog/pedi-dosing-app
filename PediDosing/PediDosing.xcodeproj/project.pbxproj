@@ -36,6 +36,8 @@
 		00AA000000000000000000B2 /* NEMSISExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000A2 /* NEMSISExporterTests.swift */; };
 		00AA000000000000000000B5 /* TimelineExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000A5 /* TimelineExporter.swift */; };
 		00AA000000000000000000B6 /* TimelineExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000A6 /* TimelineExporterTests.swift */; };
+		00AA000000000000000000D0 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000C0 /* Theme.swift */; };
+		00AA000000000000000000D1 /* ThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000C1 /* ThemeTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +89,8 @@
 		00AA000000000000000000A2 /* NEMSISExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NEMSISExporterTests.swift; sourceTree = "<group>"; };
 		00AA000000000000000000A5 /* TimelineExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineExporter.swift; sourceTree = "<group>"; };
 		00AA000000000000000000A6 /* TimelineExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineExporterTests.swift; sourceTree = "<group>"; };
+		00AA000000000000000000C0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		00AA000000000000000000C1 /* ThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -194,6 +198,7 @@
 				00AA00000000000000000063 /* CardiacArrestView.swift */,
 				00AA00000000000000000083 /* CallLogView.swift */,
 				00AA00000000000000000084 /* PastLogsView.swift */,
+				00AA000000000000000000C0 /* Theme.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -216,6 +221,7 @@
 				00AA00000000000000000082 /* LogStoreTests.swift */,
 				00AA000000000000000000A2 /* NEMSISExporterTests.swift */,
 				00AA000000000000000000A6 /* TimelineExporterTests.swift */,
+				00AA000000000000000000C1 /* ThemeTests.swift */,
 				00AA0000000000000000001A /* Fixtures */,
 			);
 			path = PediDosingTests;
@@ -387,6 +393,7 @@
 				00AA000000000000000000B5 /* TimelineExporter.swift in Sources */,
 				00AA00000000000000000093 /* CallLogView.swift in Sources */,
 				00AA00000000000000000094 /* PastLogsView.swift in Sources */,
+				00AA000000000000000000D0 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -401,6 +408,7 @@
 				00AA00000000000000000092 /* LogStoreTests.swift in Sources */,
 				00AA000000000000000000B2 /* NEMSISExporterTests.swift in Sources */,
 				00AA000000000000000000B6 /* TimelineExporterTests.swift in Sources */,
+				00AA000000000000000000D1 /* ThemeTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

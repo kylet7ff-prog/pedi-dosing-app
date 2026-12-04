@@ -2,11 +2,13 @@
 //  HomeColorListView.swift
 //  PediDosing
 //
-//  First screen: the PediTape color list, smallest to largest, with
-//  the active guide's version and date in the footer so the crew can
-//  always see which guide data the app is showing (design constraint).
-//  The toolbar links reach the call logs (Task 4.3): Current Call,
-//  badged with the active call's record count, and Past Calls.
+//  First screen: the branding header (spec §5), the PediTape color
+//  list, smallest to largest, and the active guide's version and
+//  date in the footer so the crew can always see which guide data
+//  the app is showing (design constraint). The toolbar links reach
+//  the call logs (Task 4.3): Current Call, badged with the active
+//  call's record count, and Past Calls. Colors and type come from
+//  Theme (Task 6.1, spec §3–§4).
 //
 
 import SwiftUI
@@ -19,6 +21,7 @@ struct HomeColorListView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                BrandingHeaderView()
                 List {
                     ForEach(sortedColors, id: \.colorName) { color in
                         NavigationLink {
@@ -26,22 +29,25 @@ struct HomeColorListView: View {
                         } label: {
                             HStack {
                                 Text(color.colorName)
-                                    .font(.headline)
+                                    .font(Theme.Typography.rowTitle)
+                                    .foregroundStyle(Theme.ink)
                                 Spacer()
                                 Text(weightRangeText(for: color))
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .font(Theme.Typography.secondary)
+                                    .foregroundStyle(Theme.muted)
                             }
                             .frame(minHeight: 56)
                         }
-                        .listRowBackground(bandColor(for: color.colorName).opacity(0.25))
+                        .listRowBackground(Theme.bandColor(for: color.colorName).opacity(0.25))
                     }
                 }
+                .scrollContentBackground(.hidden)
                 Text("Guide: \(guideStore.guideVersion) — \(guideStore.guideDate)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(Theme.Typography.footer)
+                    .foregroundStyle(Theme.muted)
                     .padding(.vertical, 8)
             }
+            .background(Theme.paper)
             .navigationTitle("PediTape Colors")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -54,10 +60,10 @@ struct HomeColorListView: View {
                                 Text("\(recordCount)")
                                     .font(.caption)
                                     .fontWeight(.bold)
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.black)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
-                                    .background(Color.red, in: Capsule())
+                                    .background(Theme.gold, in: Capsule())
                             }
                         }
                     }
@@ -87,21 +93,5 @@ struct HomeColorListView: View {
 
     private func weightRangeText(for color: ColorBand) -> String {
         "\(Int(color.minWeightKg))–\(Int(color.maxWeightKg)) kg"
-    }
-
-    /// System-color tint by band name. The exact theme waits for the
-    /// SPA Designer specs in Phase 6; until then this maps a band name
-    /// to the nearest system color (white/grey bands read as light gray
-    /// so the row tint stays visible).
-    private func bandColor(for colorName: String) -> Color {
-        let name = colorName.lowercased()
-        if name.contains("red") { return .red }
-        if name.contains("blue") { return .blue }
-        if name.contains("green") { return .green }
-        if name.contains("yellow") { return .yellow }
-        if name.contains("orange") { return .orange }
-        if name.contains("purple") { return .purple }
-        if name.contains("pink") { return .pink }
-        return .gray
     }
 }

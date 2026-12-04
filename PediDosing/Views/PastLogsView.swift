@@ -8,7 +8,7 @@
 //  one that asks first. The active call is not listed here; it lives
 //  under Current Call. Each row's context menu carries the export
 //  actions (Task 5.3) — the same exports CallLogView offers for an
-//  opened log.
+//  opened log. Colors and type come from Theme (Task 6.1, spec §7.6).
 //
 
 import SwiftUI
@@ -24,7 +24,7 @@ struct PastLogsView: View {
         List {
             if logs.isEmpty {
                 Text("No past calls")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             }
             ForEach(logs) { log in
                 NavigationLink {
@@ -32,9 +32,11 @@ struct PastLogsView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(log.startedAt.formatted(date: .abbreviated, time: .shortened))
-                            .font(.headline)
+                            .font(Theme.Typography.rowTitle)
+                            .foregroundStyle(Theme.ink)
                         Text("\(log.records.count) record\(log.records.count == 1 ? "" : "s")")
-                            .foregroundStyle(.secondary)
+                            .font(Theme.Typography.secondary)
+                            .foregroundStyle(Theme.muted)
                     }
                     .frame(minHeight: 56)
                 }
@@ -60,6 +62,8 @@ struct PastLogsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.paper)
         .navigationTitle("Past Calls")
         .onAppear { reload() }
         .confirmationDialog(

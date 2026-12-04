@@ -7,7 +7,10 @@
 //  the medication list — it is pinned in the VStack before the List so
 //  it can never scroll away or render below a medication row. The
 //  button navigates to CardiacArrestView (Task 3.5); medication rows
-//  navigate to MedicationDetailView (Task 3.4).
+//  navigate to MedicationDetailView (Task 3.4). The button's styling
+//  is the spec §6.1 component (Task 6.1): arrestRed fill, arrestRedDark
+//  border, 72 pt minimum height. The medications are large selectable
+//  buttons (spec §6.7, Kyle's amendment in Phase 6), not plain rows.
 //
 
 import SwiftUI
@@ -24,26 +27,50 @@ struct ColorDetailView: View {
                 CardiacArrestView(color: color)
             } label: {
                 Text("CARDIAC ARREST")
-                    .font(.title3)
-                    .fontWeight(.bold)
+                    .font(Theme.Typography.arrestButton)
                     .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(maxWidth: .infinity, minHeight: 72)
+                    .background(Theme.arrestRed, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(Theme.arrestRedDark, lineWidth: 3)
+                    }
             }
-            .background(Color.red)
             .accessibilityIdentifier("cardiacArrestButton")
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
+            .padding(.bottom, 4)
 
             List {
                 ForEach(medicationsForColor, id: \.name) { medication in
                     NavigationLink {
                         MedicationDetailView(medication: medication, color: color)
                     } label: {
-                        Text(medication.name)
-                            .font(.headline)
-                            .frame(minHeight: 56)
+                        HStack {
+                            Text(medication.name)
+                                .font(Theme.Typography.medicationButton)
+                                .foregroundStyle(Theme.ink)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(Theme.Typography.secondary)
+                                .foregroundStyle(Theme.muted)
+                        }
+                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Theme.line, lineWidth: 2)
+                        }
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
                 }
             }
+            .scrollContentBackground(.hidden)
         }
+        .background(Theme.paper)
         .navigationTitle(color.colorName)
     }
 

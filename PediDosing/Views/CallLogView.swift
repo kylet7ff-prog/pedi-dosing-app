@@ -9,7 +9,8 @@
 //  current call and offers Start New Call; reached from Past Calls
 //  with a specific log it shows that ended call. Below the records,
 //  the export actions (Task 5.3): NEMSIS XML and the plain-text
-//  timeline, each shared as a file via the iOS share sheet.
+//  timeline, each shared as a file via the iOS share sheet. Colors
+//  and type come from Theme (Task 6.1, spec §3–§4, §7.5).
 //
 
 import SwiftUI
@@ -60,7 +61,7 @@ struct CallLogView: View {
             if let log = displayedLog {
                 if log.records.isEmpty {
                     Text("No interventions recorded yet")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                         .accessibilityIdentifier("noRecordsText")
                 } else {
                     ForEach(log.records) { record in
@@ -73,6 +74,7 @@ struct CallLogView: View {
                         preview: SharePreview("NEMSIS XML")
                     ) {
                         Label("Export NEMSIS XML", systemImage: "doc.text")
+                            .foregroundStyle(Theme.ink)
                             .frame(minHeight: 56)
                     }
                     .accessibilityIdentifier("exportNEMSISButton")
@@ -81,16 +83,19 @@ struct CallLogView: View {
                         preview: SharePreview("Timeline")
                     ) {
                         Label("Export Timeline", systemImage: "list.bullet")
+                            .foregroundStyle(Theme.ink)
                             .frame(minHeight: 56)
                     }
                     .accessibilityIdentifier("exportTimelineButton")
                 }
             } else {
                 Text("No active call")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
                     .accessibilityIdentifier("noRecordsText")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.paper)
         .navigationTitle(isCurrentCall ? "Current Call" : "Call Log")
         .toolbar {
             if isCurrentCall {
@@ -115,23 +120,31 @@ struct CallLogView: View {
     private func recordRow(_ record: InterventionRecord) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text(record.timestamp.formatted(date: .omitted, time: .standard))
-                .font(.headline)
+                .font(Theme.Typography.rowTitle)
+                .foregroundStyle(Theme.ink)
                 .monospacedDigit()
             VStack(alignment: .leading, spacing: 2) {
                 switch record.kind {
                 case .medication:
                     Text(record.medicationName ?? "Medication")
-                        .font(.headline)
+                        .font(Theme.Typography.rowTitle)
+                        .foregroundStyle(Theme.ink)
                     Text(record.doseText)
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.ink)
                     if let volumeText = record.volumeText {
                         Text("Draw up \(volumeText)")
-                            .foregroundStyle(.secondary)
+                            .font(Theme.Typography.body)
+                            .foregroundStyle(Theme.muted)
                     }
                 case .defibrillation:
                     Text("⚡ Defibrillation")
-                        .font(.headline)
+                        .font(Theme.Typography.rowTitle)
+                        .foregroundStyle(Theme.ink)
                     if let joulesText = record.joulesText {
                         Text(joulesText)
+                            .font(Theme.Typography.body)
+                            .foregroundStyle(Theme.ink)
                     }
                 }
             }
