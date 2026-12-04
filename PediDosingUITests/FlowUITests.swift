@@ -146,6 +146,38 @@ final class FlowUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Testmed"].exists)
     }
 
+    // Arrest timer (Kyle amendment, 2026-12-03): the arrest view
+    // shows the elapsed timer and its Start control; tapping Start
+    // starts the timer and swaps in the Stop control. (The voice
+    // announcements themselves are unit-tested against a fake
+    // speaker — ArrestTimerTests.)
+    @MainActor
+    func testArrestViewShowsTimerAndStartControl() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let arrestButton = app.buttons["cardiacArrestButton"]
+        XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
+        arrestButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Cardiac Arrest"].waitForExistence(timeout: 5))
+
+        let timerDisplay = app.staticTexts["arrestTimerDisplay"]
+        XCTAssertTrue(timerDisplay.waitForExistence(timeout: 5))
+        XCTAssertEqual(timerDisplay.label, "0:00")
+
+        let startButton = app.buttons["arrestTimerStartButton"]
+        XCTAssertTrue(startButton.exists)
+        startButton.tap()
+
+        XCTAssertTrue(app.buttons["arrestTimerStopButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["arrestTimerStartButton"].exists)
+    }
+
     // Task 3.5: when the guide has no defibrillation settings for a
     // color (Testgreen in the fixture), the arrest view omits the
     // Defibrillation section entirely — never placeholder joules.

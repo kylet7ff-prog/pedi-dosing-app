@@ -18,6 +18,10 @@
 //  Task 6.2 brought every RECORD button on this screen to the
 //  spec §6.2/§9.1 treatment: full width, 56 pt minimum, named
 //  VoiceOver labels (spec §9.3).
+//  The arrest timer (Kyle amendment, 2026-12-03) opens the screen:
+//  a running elapsed timer with Start/Stop that voices "Charge
+//  monitor" through the device speaker — first at 1:45 elapsed,
+//  then every 2 minutes — via ArrestTimer (Services/ArrestTimer.swift).
 //
 
 import SwiftUI
@@ -29,9 +33,53 @@ struct CardiacArrestView: View {
     @Environment(GuideStore.self) private var guideStore
     @Environment(LogStore.self) private var logStore
     @State private var lastRecordedAt: Date?
+    @State private var arrestTimer = ArrestTimer(speaker: SpeechAnnouncer())
+
+    /// One-second ticks driving the arrest timer while this view is
+    /// on screen; the timer itself computes elapsed from the clock,
+    /// so a throttled tick can never drift the announcements.
+    private let timerTicks = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         List {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(arrestTimer.elapsedText)
+                        .font(Theme.Typography.volumeHero)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.ink)
+                        .accessibilityIdentifier("arrestTimerDisplay")
+                        .accessibilityLabel("Arrest timer \(arrestTimer.elapsedText)")
+                    if arrestTimer.isRunning {
+                        Button("STOP") {
+                            arrestTimer.stop()
+                        }
+                        .buttonStyle(.plain)
+                        .font(Theme.Typography.recordButton)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
+                        .accessibilityIdentifier("arrestTimerStopButton")
+                        .accessibilityLabel("Stop arrest timer")
+                    } else {
+                        Button("START") {
+                            arrestTimer.start()
+                        }
+                        .buttonStyle(.plain)
+                        .font(Theme.Typography.recordButton)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
+                        .accessibilityIdentifier("arrestTimerStartButton")
+                        .accessibilityLabel("Start arrest timer")
+                    }
+                }
+                .frame(minHeight: 56)
+            } header: {
+                Text("Arrest Timer")
+                    .font(Theme.Typography.sectionTitle)
+                    .foregroundStyle(Theme.accentText)
+            }
             if let lastRecordedAt {
                 Section {
                     Text("Recorded \(lastRecordedAt.formatted(date: .omitted, time: .standard))")
@@ -104,6 +152,9 @@ struct CardiacArrestView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.paper)
         .navigationTitle("Cardiac Arrest")
+        .onReceive(timerTicks) { _ in
+            arrestTimer.tick()
+        }
     }
 
     /// (medication, dose) pairs for this color's cardiac arrest doses,

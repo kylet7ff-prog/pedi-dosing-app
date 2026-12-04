@@ -350,6 +350,20 @@ Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and a
 
 ---
 
+## Amendment — Arrest timer with voice announcements (Kyle, 2026-12-03)
+
+**Amendment (Kyle, 2026-12-03):** the cardiac arrest view gains a running timer that voices "Charge monitor" over the device speaker at set intervals. Kyle: "Start the first 'charge monitor' at 1:45 then every 2 minutes from there" — the first announcement lands at 1:45 elapsed, then every 2 minutes (3:45, 5:45, …), i.e. 15 seconds before each 2-minute rhythm check, for as long as the timer runs. App-only (Kyle's ruling): the web preview does not get the timer.
+
+### Task 8.1: Arrest timer with "Charge monitor" announcements
+- **Files:** create `PediDosing/Services/ArrestTimer.swift`; modify `PediDosing/Views/CardiacArrestView.swift`; create `PediDosingTests/ArrestTimerTests.swift`; extend `PediDosingUITests/FlowUITests.swift`; modify `PediDosing/PediDosing.xcodeproj/project.pbxproj`.
+- **Behavior:** `CardiacArrestView` opens with an Arrest Timer section — the elapsed readout (`arrestTimerDisplay`, "M:SS") and a Start control (`arrestTimerStartButton`) that swaps to Stop (`arrestTimerStopButton`) while running. Stopping freezes the elapsed display and ends announcements; a fresh Start after a stop resets the timer to zero and restarts the schedule (the simpler behavior, chosen at build time). Announcements speak exactly "Charge monitor" at 105 s, then every 120 s, via `ArrestAnnouncementSchedule` (pure arithmetic) and the `ArrestSpeaker` seam; `ArrestTimer` computes elapsed from an injected clock, so throttled ticks cannot drift the schedule, and multiple announcements coming due between ticks collapse into one.
+- **Audio:** `SpeechAnnouncer` (AVSpeechSynthesizer) configures `AVAudioSession` for `.playback` with `.duckOthers` — announcements play through the speaker even with the mute switch on and duck other audio rather than stopping it. This supersedes Phase 0's zero-capabilities for exactly one item: the project now declares the **Audio background mode** (`INFOPLIST_KEY_UIBackgroundModes = audio` on the app target, Debug + Release), and the session stays active while the timer runs, so announcements continue with the screen locked.
+- [ ] Write failing tests: `ArrestTimerTests` — schedule produces 105, 225, 345, … and nothing before 105 s; the fake speaker receives exactly "Charge monitor" at each scheduled time (fake clock); stop freezes elapsed and ends announcements; start-after-stop resets — plus UI test `testArrestViewShowsTimerAndStartControl`.
+- [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
+- [ ] Commit: all five files — message `feat: arrest timer with Charge monitor voice announcements`.
+
+---
+
 ## Workspace (set up by SPA Planner, 2026-12-03)
 
 - Repo root: `~/workspace/spa-ios-app/` (git, branch `main`) — holds `SPA-OUTLINE.md`, `docs/` (design + this plan), `pedi-dosing-guide/` (data extraction in progress).

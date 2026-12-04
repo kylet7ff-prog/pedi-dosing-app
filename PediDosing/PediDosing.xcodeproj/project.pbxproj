@@ -38,6 +38,8 @@
 		00AA000000000000000000B6 /* TimelineExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000A6 /* TimelineExporterTests.swift */; };
 		00AA000000000000000000D0 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000C0 /* Theme.swift */; };
 		00AA000000000000000000D1 /* ThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000C1 /* ThemeTests.swift */; };
+		00AA000000000000000000E2 /* ArrestTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000E1 /* ArrestTimer.swift */; };
+		00AA000000000000000000E4 /* ArrestTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000E3 /* ArrestTimerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -91,6 +93,8 @@
 		00AA000000000000000000A6 /* TimelineExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineExporterTests.swift; sourceTree = "<group>"; };
 		00AA000000000000000000C0 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		00AA000000000000000000C1 /* ThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeTests.swift; sourceTree = "<group>"; };
+		00AA000000000000000000E1 /* ArrestTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrestTimer.swift; sourceTree = "<group>"; };
+		00AA000000000000000000E3 /* ArrestTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrestTimerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -185,6 +189,7 @@
 				00AA00000000000000000081 /* LogStore.swift */,
 				00AA000000000000000000A1 /* NEMSISExporter.swift */,
 				00AA000000000000000000A5 /* TimelineExporter.swift */,
+				00AA000000000000000000E1 /* ArrestTimer.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -222,6 +227,7 @@
 				00AA000000000000000000A2 /* NEMSISExporterTests.swift */,
 				00AA000000000000000000A6 /* TimelineExporterTests.swift */,
 				00AA000000000000000000C1 /* ThemeTests.swift */,
+				00AA000000000000000000E3 /* ArrestTimerTests.swift */,
 				00AA0000000000000000001A /* Fixtures */,
 			);
 			path = PediDosingTests;
@@ -394,6 +400,7 @@
 				00AA00000000000000000093 /* CallLogView.swift in Sources */,
 				00AA00000000000000000094 /* PastLogsView.swift in Sources */,
 				00AA000000000000000000D0 /* Theme.swift in Sources */,
+				00AA000000000000000000E2 /* ArrestTimer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -409,6 +416,7 @@
 				00AA000000000000000000B2 /* NEMSISExporterTests.swift in Sources */,
 				00AA000000000000000000B6 /* TimelineExporterTests.swift in Sources */,
 				00AA000000000000000000D1 /* ThemeTests.swift in Sources */,
+				00AA000000000000000000E4 /* ArrestTimerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -551,6 +559,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIBackgroundModes = audio;
 				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -578,6 +587,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIBackgroundModes = audio;
 				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
