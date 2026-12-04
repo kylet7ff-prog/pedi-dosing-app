@@ -32,6 +32,8 @@
 		00AA00000000000000000092 /* LogStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000082 /* LogStoreTests.swift */; };
 		00AA00000000000000000093 /* CallLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000083 /* CallLogView.swift */; };
 		00AA00000000000000000094 /* PastLogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA00000000000000000084 /* PastLogsView.swift */; };
+		00AA000000000000000000B1 /* NEMSISExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000A1 /* NEMSISExporter.swift */; };
+		00AA000000000000000000B2 /* NEMSISExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00AA000000000000000000A2 /* NEMSISExporterTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,6 +81,8 @@
 		00AA00000000000000000082 /* LogStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogStoreTests.swift; sourceTree = "<group>"; };
 		00AA00000000000000000083 /* CallLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallLogView.swift; sourceTree = "<group>"; };
 		00AA00000000000000000084 /* PastLogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastLogsView.swift; sourceTree = "<group>"; };
+		00AA000000000000000000A1 /* NEMSISExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NEMSISExporter.swift; sourceTree = "<group>"; };
+		00AA000000000000000000A2 /* NEMSISExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NEMSISExporterTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -171,6 +175,7 @@
 			isa = PBXGroup;
 			children = (
 				00AA00000000000000000081 /* LogStore.swift */,
+				00AA000000000000000000A1 /* NEMSISExporter.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -204,6 +209,7 @@
 				00AA00000000000000000045 /* GuideStoreTests.swift */,
 				00AA00000000000000000048 /* GuideUpdateServiceTests.swift */,
 				00AA00000000000000000082 /* LogStoreTests.swift */,
+				00AA000000000000000000A2 /* NEMSISExporterTests.swift */,
 				00AA0000000000000000001A /* Fixtures */,
 			);
 			path = PediDosingTests;
@@ -371,6 +377,7 @@
 				00AA00000000000000000073 /* CardiacArrestView.swift in Sources */,
 				00AA00000000000000000090 /* LogModels.swift in Sources */,
 				00AA00000000000000000091 /* LogStore.swift in Sources */,
+				00AA000000000000000000B1 /* NEMSISExporter.swift in Sources */,
 				00AA00000000000000000093 /* CallLogView.swift in Sources */,
 				00AA00000000000000000094 /* PastLogsView.swift in Sources */,
 			);
@@ -385,6 +392,7 @@
 				00AA00000000000000000057 /* GuideStoreTests.swift in Sources */,
 				00AA00000000000000000059 /* GuideUpdateServiceTests.swift in Sources */,
 				00AA00000000000000000092 /* LogStoreTests.swift in Sources */,
+				00AA000000000000000000B2 /* NEMSISExporterTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
