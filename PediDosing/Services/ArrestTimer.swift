@@ -35,6 +35,12 @@ enum ArrestAnnouncementSchedule {
     /// The exact words spoken at each announcement — Kyle's wording.
     static let announcementText = "Charge monitor"
 
+    /// The volume every announcement is spoken at: 1.0, the
+    /// AVSpeechUtterance maximum, pinned by Kyle so a cue is never
+    /// quieter than the API allows. (Utterance volume is relative
+    /// to the device's hardware volume, which no app can override.)
+    static let announcementVolume: Float = 1.0
+
     /// The elapsed second at which announcement `index` (0-based)
     /// is due: 105, 225, 345, …
     static func announcementTime(index: Int) -> Int {
@@ -56,8 +62,9 @@ protocol ArrestSpeaker {
     /// Prepares the output path for announcements (the real
     /// announcer configures and activates its audio session here).
     func beginAnnouncements()
-    /// Speaks `text` aloud through the device speaker.
-    func speak(_ text: String)
+    /// Speaks `text` aloud through the device speaker at
+    /// `volume` (0.0–1.0, the AVSpeechUtterance range).
+    func speak(_ text: String, volume: Float)
     /// Stops any in-progress speech and releases the output path.
     func endAnnouncements()
 }
@@ -168,7 +175,10 @@ final class ArrestTimer {
         let dueCount = ArrestAnnouncementSchedule.announcementTimes(upTo: elapsedSeconds).count
         if dueCount > announcedCount {
             announcedCount = dueCount
-            speaker.speak(ArrestAnnouncementSchedule.announcementText)
+            speaker.speak(
+                ArrestAnnouncementSchedule.announcementText,
+                volume: ArrestAnnouncementSchedule.announcementVolume
+            )
         }
     }
 }
@@ -180,6 +190,13 @@ final class ArrestTimer {
 /// Audio background mode (UIBackgroundModes), and the session stays
 /// active from `beginAnnouncements()` to `endAnnouncements()`, so
 /// announcements continue with the screen locked.
+///
+/// This is the single point where cue utterances are created, and
+/// each one is pinned to the requested volume — for announcements
+/// that is `ArrestAnnouncementSchedule.announcementVolume` (1.0,
+/// the AVSpeechUtterance maximum), so no cue can go out quieter.
+/// Utterance volume is relative to the iPhone's hardware volume,
+/// which an app cannot override: 1.0 is the loudest the API allows.
 final class SpeechAnnouncer: ArrestSpeaker {
 
     private let synthesizer = AVSpeechSynthesizer()
@@ -190,8 +207,10 @@ final class SpeechAnnouncer: ArrestSpeaker {
         try? session.setActive(true)
     }
 
-    func speak(_ text: String) {
-        synthesizer.speak(AVSpeechUtterance(string: text))
+    func speak(_ text: String, volume: Float) {
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.volume = volume
+        synthesizer.speak(utterance)
     }
 
     func endAnnouncements() {

@@ -16,14 +16,19 @@ import XCTest
 @MainActor
 final class ArrestTimerTests: XCTestCase {
 
-    /// An ArrestSpeaker that records what it was asked to say.
+    /// An ArrestSpeaker that records what it was asked to say —
+    /// and at what volume, so the max-volume pin is provable.
     private final class FakeSpeaker: ArrestSpeaker {
         private(set) var spokenTexts: [String] = []
+        private(set) var spokenVolumes: [Float] = []
         private(set) var beginCount = 0
         private(set) var endCount = 0
 
         func beginAnnouncements() { beginCount += 1 }
-        func speak(_ text: String) { spokenTexts.append(text) }
+        func speak(_ text: String, volume: Float) {
+            spokenTexts.append(text)
+            spokenVolumes.append(volume)
+        }
         func endAnnouncements() { endCount += 1 }
     }
 
@@ -92,6 +97,56 @@ final class ArrestTimerTests: XCTestCase {
         clock.advance(by: 120)
         timer.tick()
         XCTAssertEqual(speaker.spokenTexts, ["Charge monitor", "Charge monitor"])
+    }
+
+    // MARK: - Cue volume (pinned to the maximum)
+
+    func testAnnouncementVolumeIsTheUtteranceMaximum() {
+        // 1.0 is AVSpeechUtterance's maximum volume — Kyle's pin.
+        XCTAssertEqual(ArrestAnnouncementSchedule.announcementVolume, 1.0)
+    }
+
+    func testEverySpokenCueCarriesMaxVolume() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+
+        // Drive three cues: 105 s, 225 s, 345 s.
+        for _ in 0..<3 {
+            clock.advance(by: 120)
+            timer.tick()
+        }
+
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor", "Charge monitor", "Charge monitor"])
+        XCTAssertEqual(speaker.spokenVolumes, [1.0, 1.0, 1.0])
+    }
+
+    func testCollapsedCueAfterThrottledTicksStillCarriesMaxVolume() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+
+        // One long jump: several cues come due between ticks and
+        // collapse into a single spoken cue — it is still pinned.
+        clock.advance(by: 600)
+        timer.tick()
+
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
+        XCTAssertEqual(speaker.spokenVolumes, [1.0])
+    }
+
+    func testCueAfterResumeStillCarriesMaxVolume() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+        clock.advance(by: 100)
+        timer.tick()
+        timer.pause()
+
+        clock.advance(by: 600)
+        timer.resume()
+        clock.advance(by: 5)
+        timer.tick()
+
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
+        XCTAssertEqual(speaker.spokenVolumes, [1.0])
     }
 
     func testTimerDoesNotRepeatAnAnnouncementOnLaterTicks() {
