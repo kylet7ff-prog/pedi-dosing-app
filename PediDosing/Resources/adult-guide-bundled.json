@@ -1,0 +1,518 @@
+{
+  "arrest": {
+    "closingNote": "At 30 minutes — non-shockable: \"Termination of efforts: If a non-shockable rhythm persists for 30 minutes, despite resuscitative efforts, consider termination of resuscitation.\" Shockable: \"Consider transport in patients with multiple rhythms, intermittent perfusing rhythms (e.g., bradycardia or V-Tach), or where scene conditions warrant transport (i.e. safety issues).\" Below the table: \"Follow Policy 1004 – Determination of Death.\" Red box, p.2: advanced airway is recommended in patients who achieve ROSC or when the provider is unable to ventilate effectively with a BLS airway and a BVM; amiodarone is only indicated in shockable rhythms refractory to three (3) shocks; early transport to a STEMI Receiving Center is indicated for witnessed arrest with suspicion of pulmonary embolism, or V-Fib arrest resistant to four (4) shocks (refractory V-Fib).",
+    "defibJoules": "360J",
+    "defibNote": "Defibrillate @ 360 joules at every 2-minute rhythm check if shockable (FP09; AC03). No device named in the protocols.",
+    "framework": "FP09 Cardiac Arrest Management — CPR-Highly Defined (CPR-HD) · Eff. Jan 2023",
+    "medications": [
+      {
+        "dose": "1 mg",
+        "ml": null,
+        "name": "Epinephrine (0.1 mg/ml)",
+        "notes": "Every 4 minutes. FP09 script timing — non-shockable: 2–4 min block, then every 4 min; shockable: 4–6 min block, then every 4 min. AC02/AC03: 1st dose ASAP, preferably within 5 minutes of CPR start.",
+        "route": "IV/IO"
+      },
+      {
+        "dose": "300 mg",
+        "ml": null,
+        "name": "Amiodarone",
+        "notes": "Shockable rhythms only, refractory to three (3) shocks. FP09: 300 mg at 6–8 min, repeat 150 mg at 10–12 min. AC03: may repeat 150 mg if rhythm persists.",
+        "route": "IV/IO"
+      },
+      {
+        "dose": "1 gm over 2–3 minutes",
+        "ml": null,
+        "name": "Calcium Chloride",
+        "notes": "If suspected hyperkalemia (AC02/AC03). FP09 lists it as a consider item for renal failure or suspected hyperkalemia; dose from AC02/AC03. 20 ml flush IV/IO prior to pushing next med.",
+        "route": "IV/IO"
+      },
+      {
+        "dose": "50 mEq",
+        "ml": null,
+        "name": "Sodium Bicarbonate",
+        "notes": "If suspected hyperkalemia (AC02/AC03), after Calcium Chloride. 20 ml flush IV/IO prior to pushing next med. Do not mix with Calcium Chloride — precipitate; separate lines or NS flush between.",
+        "route": "IV/IO"
+      }
+    ],
+    "principles": [
+      "2-minute cycles: the goal is two (2) minutes of straight continuous compressions with a less than ten (<10) second pause (FP09 Principle 3). The first unit on scene establishes and follows the CPR-HD Script; ensure adequate timekeeping throughout.",
+      "Charge the defibrillator/AED at X:45 — 1:45, 3:45, 5:45, … 29:45 — 15 seconds before each 2-minute rhythm check. This is the arrest timer's \"Charge monitor\" cue schedule.",
+      "Ventilation: passive oxygenation for the first three cycles (6 minutes); from the 6–8 minute block, begin PPV with ETCO2 @ 6 breaths/min; then continue compressions and ventilations.",
+      "Defibrillate @ 360 joules at every 2-minute rhythm check if shockable (banner printed after every block of the FP09 script).",
+      "ROSC at any time, once transport is deemed appropriate → transport to a STEMI Receiving Center.",
+      "Roles — FP09 p.4, \"OPTIMAL CPR-HD MANAGEMENT (If Fully Staffed)\": critical triangle of Airway One (A1) at the patient's head, Compression One (C1) at the patient's side, and Airway Two / Compression Two (A2/C2) at the upper side, with rotation arrows between them; Medication/Monitor One (M1) beside the cardiac monitor at the patient's lower side; a CPR Support Position at the patient's feet; AED at the patient's other side. First-arriving EMS personnel should assume the critical positions first.",
+      "Placement of an advanced airway is recommended in patients who achieve ROSC or when the provider is unable to ventilate effectively with a BLS airway and a BVM.",
+      "Compression rate, metronome, and compressor changes are printed in AC01–AC03, not FP09: push hard (>2 inches) and fast (100–120/min); use a metronome to ensure proper rate unless a mechanical CPR device is deployed; change compressors every 2 minutes (limit changes/pulse checks to <5 seconds — note this differs from FP09's <10-second pause goal); the AutoPulse device is limited to 80 compressions/minute, which is acceptable when using this device."
+    ],
+    "script": [
+      {
+        "block": "0–2",
+        "nonShockable": "Stopwatch/Full Code App; begin continuous compressions.",
+        "shared": "Apply pads; insert OPA with O2 via NRB; set up IV/IO supplies; @ 1:45 charge defibrillator/AED.",
+        "shockable": "Stopwatch/Full Code App; begin continuous compressions."
+      },
+      {
+        "block": "2–4",
+        "nonShockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO.",
+        "shared": "Continue compressions; ensure passive oxygenation; establish IV/IO access; @ 3:45 charge defibrillator.",
+        "shockable": "Consider H's & T's; consider Narcan for suspected OD only; consider Sodium Bicarb/Calcium Chloride for renal failure or suspected hyperkalemia only."
+      },
+      {
+        "block": "4–6",
+        "nonShockable": "Consider H's & T's; consider Narcan for suspected OD only; consider Sodium Bicarb/Calcium Chloride for renal failure or suspected hyperkalemia only.",
+        "shared": "Continue compressions; ensure passive oxygenation; @ 5:45 charge defibrillator.",
+        "shockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO."
+      },
+      {
+        "block": "6–8",
+        "nonShockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO.",
+        "shared": "Continue compressions; begin PPV with ETCO2 @ 6 breaths/min; @ 7:45 charge defibrillator.",
+        "shockable": "Amiodarone 300 mg IV/IO."
+      },
+      {
+        "block": "8–10",
+        "nonShockable": "—",
+        "shared": "Continue compressions and ventilations; @ 9:45 charge defibrillator.",
+        "shockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO; begin transport to STEMI Receiving Center (SRC)."
+      },
+      {
+        "block": "10–12",
+        "nonShockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO.",
+        "shared": "Continue compressions and ventilations; @ 11:45 charge defibrillator.",
+        "shockable": "Amiodarone 150 mg IV/IO."
+      },
+      {
+        "block": "12–14",
+        "nonShockable": "—",
+        "shared": "Continue compressions and ventilations; @ 13:45 charge defibrillator.",
+        "shockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO."
+      },
+      {
+        "block": "14–16",
+        "nonShockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO.",
+        "shared": "Continue compressions and ventilations; @ 15:45 charge defibrillator.",
+        "shockable": "—"
+      },
+      {
+        "block": "16–18",
+        "nonShockable": "—",
+        "shared": "Continue compressions and ventilations; @ 17:45 charge defibrillator.",
+        "shockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO."
+      },
+      {
+        "block": "18–20",
+        "nonShockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO.",
+        "shared": "Continue compressions and ventilations; @ 19:45 charge defibrillator.",
+        "shockable": "—"
+      },
+      {
+        "block": "20–22",
+        "nonShockable": "—",
+        "shared": "Continue compressions and ventilations; @ 21:45 charge defibrillator.",
+        "shockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO."
+      },
+      {
+        "block": "22–24",
+        "nonShockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO.",
+        "shared": "Continue compressions and ventilations; @ 23:45 charge defibrillator.",
+        "shockable": "—"
+      },
+      {
+        "block": "24–26",
+        "nonShockable": "—",
+        "shared": "Continue compressions and ventilations; @ 25:45 charge defibrillator.",
+        "shockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO."
+      },
+      {
+        "block": "26–28",
+        "nonShockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO.",
+        "shared": "Continue compressions and ventilations; @ 27:45 charge defibrillator.",
+        "shockable": "—"
+      },
+      {
+        "block": "28–30",
+        "nonShockable": "—",
+        "shared": "Continue compressions and ventilations; @ 29:45 charge defibrillator.",
+        "shockable": "Epinephrine (0.1 mg/ml) 1 mg IV/IO."
+      }
+    ]
+  },
+  "cardioversion": {
+    "notes": "If any delay in synchronized cardioversion and patient critical, defibrillate 360J. Contact Base Hospital for further direction if recurrent or resistant to initial three (3) shocks. FP31 Synchronized Cardioversion (Eff. Jan 2022) repeats these energies verbatim: repeat with escalating energy settings until maximum setting or until efforts succeed; no numeric maximum beyond the sequences above and no device name (only \"monitor/defibrillator\"). Pearl p.2 of AC06: in wide irregular rhythm such as AFib, the use of synchronized cardioversion at 360J is more likely to yield first shock conversion.",
+    "sequences": {
+      "Narrow Irregular": "150J, 200J, 300J...",
+      "Narrow Regular": "100J, 150J, 200J...",
+      "Wide Irregular": "Defibrillate 360J",
+      "Wide Regular": "150J, 200J, 300J..."
+    },
+    "source": "AC06 Tachycardia · Eff. Jan 2023"
+  },
+  "medications": [
+    {
+      "dose": "4 mg",
+      "ml": null,
+      "name": "Ondansetron — Abdominal Pain",
+      "notes": "Only if patient has nausea or vomiting, consider. May repeat x1 after 15 minutes. Pearl: ondansetron is not indicated or useful for motion sickness.",
+      "route": "IV/IO/IM/ODT",
+      "source": "A01 Abdominal Pain · Eff. Jan 2023"
+    },
+    {
+      "dose": "2–5 mg",
+      "ml": null,
+      "name": "Midazolam — Adult Airway",
+      "notes": "Maximum 5 mg total. Consider sedation if i-Gel or ETT in place. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "A02 Adult Airway · Eff. Jan 2023"
+    },
+    {
+      "dose": "Severe agitation: 5 mg IM (may repeat 2.5 mg every 5 minutes to effect; maximum 10 mg), or 1–3 mg IV in 1 mg increments (may repeat every 5 minutes to effect; maximum 5 mg). Severe agitation with altered mental status: 10 mg IM (maximum 10 mg). Age ≥ 65 years: 1 mg IV/IM.",
+      "ml": null,
+      "name": "Midazolam — Behavioral",
+      "notes": "Reassess prior to administration. Monitor SpO2 and ETCO2. Pearl: use caution when administering midazolam for postictal patients or patients with alcohol intoxication; apply waveform capnography. No concentration stated on the sheet.",
+      "route": "IM/IV",
+      "source": "A03 Adult Behavioral · Eff. Jan 2025"
+    },
+    {
+      "dose": "50 mg",
+      "ml": null,
+      "name": "Diphenhydramine — Allergic Reaction / Anaphylaxis",
+      "notes": "Mild reaction branch: consider. Also printed separately for urticaria or angioedema: consider (same dose). Pearl: consider reduced dosage if patient has had diphenhydramine in past 1–2 hours. No concentration stated on the sheet.",
+      "route": "IV/IO/IM",
+      "source": "A04 Allergic Reaction / Anaphylaxis · Eff. Jan 2023"
+    },
+    {
+      "dose": "0.3 mg",
+      "ml": null,
+      "name": "Epinephrine (1 mg/ml) — Allergic Reaction / Anaphylaxis",
+      "notes": "Sheet prints (verbatim): \"Use 0.15 mg for patients >50 years of age.\" Page 2 clarifies the half-dose (0.15 mg) is for patients with a history of CAD/MI/stents/CHF/cardiac surgery OR patients over 50 years.",
+      "route": "IM",
+      "source": "A04 Allergic Reaction / Anaphylaxis · Eff. Jan 2023"
+    },
+    {
+      "dose": "Titrated in 0.1 mg increments slow",
+      "ml": null,
+      "name": "Epinephrine (0.1 mg/ml) — Allergic Reaction / Anaphylaxis",
+      "notes": "Maximum 0.5 mg. Only if SBP < 90 at 5–10 min post IM Epinephrine.",
+      "route": "IV/IO",
+      "source": "A04 Allergic Reaction / Anaphylaxis · Eff. Jan 2023"
+    },
+    {
+      "dose": "Nebulizer 5 mg",
+      "ml": null,
+      "name": "Albuterol — Allergic Reaction / Anaphylaxis",
+      "notes": "For wheezing, consider. Repeat as needed. No concentration stated on the sheet.",
+      "route": "Nebulizer",
+      "source": "A04 Allergic Reaction / Anaphylaxis · Eff. Jan 2023"
+    },
+    {
+      "dose": "2 gm slow IV/IO push over 1 minute",
+      "ml": null,
+      "name": "TXA — Post-Partum Hemorrhage",
+      "notes": "Sheet prints only \"TXA\"; the name is not spelled out and no concentration is stated. Only if estimated blood loss > 500 ml AND initial SBP < 90.",
+      "route": "IV/IO",
+      "source": "A06a Post-Partum Hemmorrhage · Eff. Jan 2026"
+    },
+    {
+      "dose": "30 g",
+      "ml": null,
+      "name": "Oral Glucose",
+      "notes": "Only if BGL ≤ 60 AND able to follow commands. No concentration stated on the sheet.",
+      "route": "Oral",
+      "source": "A07 Diabetic Emergency · Eff. Jan 2026"
+    },
+    {
+      "dose": "100 ml",
+      "ml": "100 ml",
+      "name": "D-10 — Diabetic Emergency",
+      "notes": "Only if BGL ≤ 60 and patient is unable to follow commands. Second dose: 150 ml IV, printed in the \"if blood glucose ≤ 60 mg/dl\" branch after the first D-10. If not improving after the second D-10: Base Hospital for additional order D-10 (no dose stated for the additional order). Printed as \"D-10\"; no other concentration stated.",
+      "route": "IV",
+      "source": "A07 Diabetic Emergency · Eff. Jan 2026"
+    },
+    {
+      "dose": "1 mg",
+      "ml": null,
+      "name": "Glucagon — Diabetic Emergency",
+      "notes": "Only if no venous access. May repeat in 15 minutes. No concentration stated on the sheet.",
+      "route": "IM/IN",
+      "source": "A07 Diabetic Emergency · Eff. Jan 2026"
+    },
+    {
+      "dose": "1 gm over 2–3 minutes",
+      "ml": null,
+      "name": "Calcium Chloride — Hyperkalemia",
+      "notes": "For suspected hyperkalemia with ECG changes (wide QRS, tall peaked T waves, bradycardia, arrest). Sheet: 20 ml flush IV/IO prior to pushing next med. Caution: mixing Sodium Bicarbonate and Calcium Chloride will create precipitate — separate lines or normal saline flush between. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "A08 Hyperkalemia · Eff. Jan 2024"
+    },
+    {
+      "dose": "50 mEq",
+      "ml": null,
+      "name": "Sodium Bicarbonate — Hyperkalemia",
+      "notes": "Same hyperkalemia indication as calcium chloride. Sheet: 20 ml flush IV/IO prior to pushing next med. Cautions: sodium bicarb may exacerbate volume overload; mixing Sodium Bicarbonate and Calcium Chloride will create precipitate — separate lines or normal saline flush between. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "A08 Hyperkalemia · Eff. Jan 2024"
+    },
+    {
+      "dose": "Continuous nebulizer 5 mg in 6 ml to a total of 20 mg",
+      "ml": null,
+      "name": "Albuterol — Hyperkalemia",
+      "notes": "Same hyperkalemia indication. Caution: albuterol may exacerbate tachycardia. No concentration stated on the sheet.",
+      "route": "Nebulizer",
+      "source": "A08 Hyperkalemia · Eff. Jan 2024"
+    },
+    {
+      "dose": "Nebulizer 5 mg",
+      "ml": null,
+      "name": "Albuterol — Shortness of Breath",
+      "notes": "Asthma / COPD / Bronchospasm branch. Repeat as needed. No concentration stated on the sheet.",
+      "route": "Nebulizer",
+      "source": "A09 Shortness of Breath · Eff. Jan 2026"
+    },
+    {
+      "dose": "0.3 mg",
+      "ml": null,
+      "name": "Epinephrine (1 mg/ml) — Shortness of Breath",
+      "notes": "Only for severe respiratory distress or suspected impending respiratory failure, consider. Use 0.15 mg for patients > 50 years of age or HR ≥ 150 (as printed).",
+      "route": "IM",
+      "source": "A09 Shortness of Breath · Eff. Jan 2026"
+    },
+    {
+      "dose": "0.4 mg",
+      "ml": null,
+      "name": "Nitroglycerin — Shortness of Breath",
+      "notes": "CHF / pulmonary edema branch, only if SBP > 90. If systolic BP > 150, double nitroglycerin to 0.8 mg sublingual; repeat every 5 minutes as needed. Pearl: avoid nitroglycerin if Viagra (Sildenafil) or Levitra (Vardenafil) in past 24 h or Cialis (Tadalafil) in past 36 h. No concentration stated on the sheet.",
+      "route": "SL",
+      "source": "A09 Shortness of Breath · Eff. Jan 2026"
+    },
+    {
+      "dose": "50 mg",
+      "ml": null,
+      "name": "Diphenhydramine — Dystonic Reaction",
+      "notes": "No repeat/max stated on this sheet. No concentration stated on the sheet.",
+      "route": "IV/IO/IM",
+      "source": "A10 Dystonic Reaction · Eff. Jan 2020"
+    },
+    {
+      "dose": "1 ml (10 mcg)",
+      "ml": "1 ml",
+      "name": "Push Dose Epi — Hypotension / Shock",
+      "notes": "Printed as \"Push Dose Epi\"; no concentration stated on this sheet. Every 3 min; titrate to SBP > 90. Only in patients with severe hypotension refractory to fluid bolus.",
+      "route": "IV/IO",
+      "source": "A12 Hypotension / Shock · Eff. Jan 2023"
+    },
+    {
+      "dose": "1 mg",
+      "ml": null,
+      "name": "Glucagon — Overdose / Toxic Ingestion",
+      "notes": "Only for beta blocker or calcium channel blocker OD with HR < 50 and SBP < 90. No concentration stated on the sheet.",
+      "route": "IM",
+      "source": "A13 Overdose / Toxic Ingestion · Eff. Jan 2024"
+    },
+    {
+      "dose": "50 mEq",
+      "ml": null,
+      "name": "Sodium Bicarbonate — Overdose / Toxic Ingestion",
+      "notes": "Only for tricyclic antidepressant or anticholinergic OD (e.g. massive Benadryl OD) with QRS ≥ 0.12 AND SBP < 90. May repeat in 5–10 minutes if needed. Pearl: multiple sodium bicarbonate boluses until QRS narrowing. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "A13 Overdose / Toxic Ingestion · Eff. Jan 2024"
+    },
+    {
+      "dose": "1–2 mg",
+      "ml": null,
+      "name": "Atropine — Overdose / Toxic Ingestion",
+      "notes": "Only for organophosphate OD with S.L.U.D.G.E. Repeat every 3–5 minutes until relief of symptoms achieved. Pearl: organophosphate OD may require more atropine than usually available. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "A13 Overdose / Toxic Ingestion · Eff. Jan 2024"
+    },
+    {
+      "dose": "500 mg (5 ml of 10% solution)",
+      "ml": "5 ml",
+      "name": "Calcium Chloride — Overdose / Toxic Ingestion",
+      "notes": "Only for hydrofluoric acid exposure; for tetany or cardiac arrest.",
+      "route": "IV/IO",
+      "source": "A13 Overdose / Toxic Ingestion · Eff. Jan 2024"
+    },
+    {
+      "dose": "2–4 mg",
+      "ml": null,
+      "name": "Naloxone",
+      "notes": "EMT branch: 2–4 mg IN or via IM auto-injector. Paramedic branch: 2–4 mg IV/IM or 1–2 mg IV; consider IV/IO. Repeat administration to effect of adequate ventilation and oxygenation. Not administered to restore consciousness. No concentration stated on the sheet.",
+      "route": "IN/IM/IV",
+      "source": "A13a Suspected Opioid Overdose · Eff. Jan 2023"
+    },
+    {
+      "dose": "25–50 mcg IV/IO; 100 mcg IN; 50–100 mcg IM",
+      "ml": null,
+      "name": "Fentanyl — Pain Control",
+      "notes": "IV/IO: titrated in 25–50 mcg increments to pain relief; consider 25 mcg increments in elderly patients. IN: if no IV access; may repeat once after 15 minutes. IM: if no IV access and IN route not advisable; may repeat once after 15 minutes. Maximum of 200 mcg total (printed with the fentanyl options). Contact Base Hospital for co-administration of ketamine and fentanyl or for additional medication orders. Contraindications printed (fentanyl and ketamine): closed head injury, ALOC, headache, hypotension BP < 90, respiratory failure/worsening status, childbirth/suspected active labor. Caution: opioids + benzodiazepines. No concentration stated on the sheet.",
+      "route": "IV/IO/IN/IM",
+      "source": "A14 Pain Control · Eff. Jan 2023"
+    },
+    {
+      "dose": "50–69 kg: 15 mg; 70–89 kg: 20 mg; 90+ kg: 30 mg",
+      "ml": "50–69 kg: 0.3 ml; 70–89 kg: 0.4 ml; 90+ kg: 0.6 ml",
+      "name": "Ketamine",
+      "notes": "Weight-banded dose. Concentration as printed: 500 mg/10 ml = 50 mg/ml. Draw in tuberculin syringe and dilute dose in 10 ml or 100 ml NS for infusion slowly over 5 minutes; single dose only. Contact Base Hospital for co-administration of ketamine and fentanyl or for additional medication orders. Contraindications printed (fentanyl and ketamine): closed head injury, ALOC, headache, hypotension BP < 90, respiratory failure/worsening status, childbirth/suspected active labor.",
+      "route": "IV/IO",
+      "source": "A14 Pain Control · Eff. Jan 2023"
+    },
+    {
+      "dose": "IM: 10 mg (preferred route); IN: 10 mg (5 mg in each nare); IV/IO (if already established): 6 mg – 8 mg",
+      "ml": null,
+      "name": "Midazolam — Seizure",
+      "notes": "May repeat to a max dose of 10 mg IV/IO. If patient continues to seize, consider additional midazolam with base contact. Pearls: limit IN to ½ dose in each nare; midazolam 10 mg IM effective in stopping seizures; do not delay IM midazolam to obtain IV/IO. No concentration stated on the sheet.",
+      "route": "IM/IN/IV/IO",
+      "source": "A16 Seizure · Eff. Jan 2026"
+    },
+    {
+      "dose": "4 mg",
+      "ml": null,
+      "name": "Ondansetron — Nausea and Vomiting",
+      "notes": "Only if intractable nausea or vomiting. May repeat x1 in 15 minutes. Pearl: ondansetron is not indicated or useful for motion sickness. No concentration stated on the sheet.",
+      "route": "IV/IO/IM/ODT",
+      "source": "A20 Nausea and Vomiting · Eff. Jan 2024"
+    },
+    {
+      "dose": "5 gm IV infusion over 15 minutes",
+      "ml": null,
+      "name": "Cyanokit (Hydroxocobalamin)",
+      "notes": "If patient is unconscious with suspected cyanide poisoning. Note p.2: never administer IM pain medication into a burned area.",
+      "route": "IV",
+      "source": "T03 Burns · Eff. Jan 2026"
+    },
+    {
+      "dose": "Continuous nebulizer 5 mg in 6 ml to a total of 20 mg",
+      "ml": null,
+      "name": "Albuterol — Crush Injury",
+      "notes": "Prior to release of entrapment, if signs of Crush Injury Syndrome.",
+      "route": "Nebulizer",
+      "source": "T04 Crush Injury · Eff. Jan 2024"
+    },
+    {
+      "dose": "1 gm over 2–3 minutes",
+      "ml": null,
+      "name": "Calcium Chloride — Crush Injury",
+      "notes": "FLAG: route for the drug itself not stated on the sheet; sheet states \"20 ml flush IV/IO prior to pushing next med\". Prior to release of entrapment, if signs of Crush Injury Syndrome (same box as albuterol and sodium bicarbonate). No concentration stated on the sheet.",
+      "route": "Not stated",
+      "source": "T04 Crush Injury · Eff. Jan 2024"
+    },
+    {
+      "dose": "50 mEq",
+      "ml": null,
+      "name": "Sodium Bicarbonate — Crush Injury",
+      "notes": "FLAG: route for the drug itself not stated on the sheet; sheet states \"20 ml flush IV/IO prior to pushing next med\". Same crush-injury-syndrome box, prior to release of entrapment. Pearl p.2: mixing Sodium Bicarbonate and Calcium Chloride will create precipitate in IV — separate lines or NS flush between. No concentration stated on the sheet.",
+      "route": "Not stated",
+      "source": "T04 Crush Injury · Eff. Jan 2024"
+    },
+    {
+      "dose": "4 mg",
+      "ml": null,
+      "name": "Ondansetron — Head Trauma",
+      "notes": "For nausea/vomiting, consider. May repeat every 10 minutes to a maximum 12 mg.",
+      "route": "IV/IO/IM/ODT",
+      "source": "T05 Head Trauma · Eff. Jan 2025"
+    },
+    {
+      "dose": "2 gm slow IV/IO push over 1 minute",
+      "ml": null,
+      "name": "TXA — Major Hemorrhage",
+      "notes": "Indications as printed: 1) Age ≥ 15, and; 2) SBP < 90 due to uncontrolled hemorrhage, and; 3) Blunt/penetrating trauma to non-compressible sites (trunk and/or head) within 3 hours, or; 4) Postpartum hemorrhage > 500 ml within 24 hours s/p delivery. Contraindications: 1) Cervical cord injury with motor deficit 2) Traumatic arrest (with > 5 minutes CPR without ROSC) 3) Isolated drowning or hanging victims. Notes p.2: transport should NOT be delayed to administer fluids or TXA — administer during transport if time permits; early communication to advise receiving hospital of use of TXA is critical; make sure to label medication on IV bag. FP30 TXA Administration (Eff. Jan 2026) prints the same dose, \"MUST BE ADMINISTERED WITHIN 3 HOURS OF INJURY\", and adds contraindications: <15 y/o and traumatic injury occurred >3 hours ago.",
+      "route": "IV/IO",
+      "source": "T09 Major Hemorrhage · Eff. Jan 2026"
+    },
+    {
+      "dose": "10 mcg",
+      "ml": null,
+      "name": "Push Dose Epi — Post Resuscitation (ROSC)",
+      "notes": "Concentration as printed: 10 mcg/ml. Every 3 min; titrate to SBP > 90 (sheet prints \"Titrate to > SBP > 90\"). Only if SBP < 90. Mixing instructions printed on the sheet: draw up 0.1 ml of 1 mg/ml epinephrine in a tuberculin syringe; add the 0.1 mg epi from the tuberculin syringe into the 10 ml Normal Saline flush and mix gently — now 10 ml of epinephrine at a 10 mcg/ml concentration; label the syringe. No epinephrine infusion/drip is printed in this sheet.",
+      "route": "IV/IO",
+      "source": "AC04 Post Resuscitation (ROSC) · Eff. Jan 2023"
+    },
+    {
+      "dose": "1 mg",
+      "ml": null,
+      "name": "Atropine — Bradycardia",
+      "notes": "While waiting for TCP. May repeat every 3–5 minutes as needed. Maximum 3 mg. Should not be used in wide-complex rhythms or in 2° or 3° heart blocks. No concentration stated on the sheet. TCP is printed with no energy on this sheet.",
+      "route": "IV/IO",
+      "source": "AC05 Bradycardia · Eff. Jan 2023"
+    },
+    {
+      "dose": "1 mg",
+      "ml": null,
+      "name": "Midazolam — Bradycardia",
+      "notes": "Consider sedation (for TCP). Titrate in 1–2 mg increments; may repeat if needed. Maximum 5 mg. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "AC05 Bradycardia · Eff. Jan 2023"
+    },
+    {
+      "dose": "25–100 mcg in 25–50 mcg increments",
+      "ml": null,
+      "name": "Fentanyl — Bradycardia",
+      "notes": "Consider pain control if BP > 90. May repeat 25 mcg every 20 minutes if needed. Maximum 200 mcg. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "AC05 Bradycardia · Eff. Jan 2023"
+    },
+    {
+      "dose": "10 mcg (1 ml)",
+      "ml": "1 ml",
+      "name": "Push Dose Epi — Bradycardia",
+      "notes": "Every 3 minutes; titrate to a BP > 90. Concentration not stated in that box (printed only as \"10 mcg (1 ml)\"); no mixing instructions printed on this sheet.",
+      "route": "IV/IO",
+      "source": "AC05 Bradycardia · Eff. Jan 2023"
+    },
+    {
+      "dose": "6 mg",
+      "ml": null,
+      "name": "Adenosine",
+      "notes": "Rapid push; follow with 20 ml NS rapid flush. May repeat 12 mg IV/IO. Narrow regular SVT arm, after vagal maneuver. Pearl: if patient has a history of, or if 12-lead ECG reveals, Wolff-Parkinson-White (WPW), use caution with adenosine and give only with a defibrillator immediately available. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "AC06 Tachycardia · Eff. Jan 2023"
+    },
+    {
+      "dose": "150 mg IV/IO drip over 10 minutes",
+      "ml": null,
+      "name": "Amiodarone — Tachycardia",
+      "notes": "Wide regular arm: if symptomatic, consider. May repeat x 1 dose if needed. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "AC06 Tachycardia · Eff. Jan 2023"
+    },
+    {
+      "dose": "1 mg",
+      "ml": null,
+      "name": "Midazolam — Tachycardia",
+      "notes": "Consider sedation pre-cardioversion. May repeat if needed in 1–2 mg increments. Maximum 5 mg. Page 2: monitor for respiratory depression and hypotension associated with midazolam. No concentration stated on the sheet.",
+      "route": "IV/IO",
+      "source": "AC06 Tachycardia · Eff. Jan 2023"
+    },
+    {
+      "dose": "0.4 mg",
+      "ml": null,
+      "name": "Nitroglycerin — Chest Pain / STEMI",
+      "notes": "If initial SBP > 90: may repeat every 5 minutes as needed, maximum 3 doses. Use caution and consider base contact if HR > 120 prior to administration. Do not administer if patient has taken erectile dysfunction drugs (e.g. Viagra, Levitra) within last 24 hours or (e.g. Cialis) within 36 hours. If SBP < 90 or drops > 30 from baseline after NTG administration, withhold further NTG administration. Pearl: if a patient has taken their own nitroglycerin without relief, consider potency of medication; provider maximum doses do not include patient administered doses. No concentration stated on the sheet.",
+      "route": "SL",
+      "source": "AC08 Chest Pain: Suspected Cardiac or STEMI · Eff. Jan 2023"
+    },
+    {
+      "dose": "25–200 mcg titrated in 25–50 mcg increments",
+      "ml": null,
+      "name": "Fentanyl — Chest Pain / STEMI",
+      "notes": "For pain relief if SBP > 90. No repeat interval printed beyond that range. No concentration stated on the sheet.",
+      "route": "IV",
+      "source": "AC08 Chest Pain: Suspected Cardiac or STEMI · Eff. Jan 2023"
+    }
+  ],
+  "noDoseProtocols": [
+    "A05 Altered Mental Status · Eff. Jan 2020 — no medication dose printed (triage/exit sheet; D-10 and Glucagon are named in a pearl with no dose — their doses are in A07)",
+    "A06 Childbirth / Labor · Eff. Jan 2025 — no medication dose printed",
+    "A11 Emergencies Involving Central Lines · Eff. Jan 2020 — no named medication dose printed (home infusion in progress: \"Continue infusion. Do not exceed 20 ml/kg\" — no drug named)",
+    "A15 Respiratory Distress With a Tracheostomy Tube · Eff. Jan 2023 — no drug dose printed (procedural note only: introduce 2–3 ml NS before suctioning)",
+    "A18 Suspected Stroke · Eff. Jan 2026 — no medication dose printed (page 2 anticoagulants are the patient's home medications to report, not EMS doses)",
+    "A19 Syncope · Eff. Jan 2026 — no medication dose printed (exit sheet)",
+    "T01 Trauma Triage · Eff. Jan 2026 — no medications printed (adult = ≥15 years, pediatric = ≤14 years, as printed)",
+    "T02 Bites and Envenomation · Eff. Jan 2020 — no medications printed",
+    "T06 Multi-System Trauma · Eff. Jan 2025 — no medications printed",
+    "AC01 Cardiac Arrest · Eff. Jan 2023 — no drug doses and no joules printed on the sheet (flowchart exiting to AC02/AC03 and FP09; its only drug mention is a base-hospital Sodium Bicarbonate order for suspected excited delirium, with no dose)"
+  ],
+  "source": "Contra Costa County EMS — Adult Medical, Trauma and Environmental, and Adult Cardiac Treatment Guidelines; FP09 Cardiac Arrest Management (CPR-HD). Acid Remap portal, last updated 11/24/2026.",
+  "title": "Adult Dosing Guide"
+}
