@@ -71,6 +71,12 @@ protocol ArrestSpeaker {
 /// stopping freezes the elapsed display and ends announcements; a
 /// fresh Start after a stop resets the timer to zero and restarts
 /// the announcement schedule from the beginning.
+///
+/// Pause/resume semantics (Kyle refinement, 2026-12-03): leaving
+/// the arrest view pauses the timer — the elapsed time and the
+/// announcement count are preserved — and re-entering resumes from
+/// the same elapsed time, matching the preview copies. A fresh
+/// zero start happens only on the first Start or after a stop.
 @MainActor
 @Observable
 final class ArrestTimer {
@@ -80,6 +86,11 @@ final class ArrestTimer {
     /// Elapsed seconds as of the last tick (or the stop). Frozen
     /// while the timer is stopped.
     private(set) var elapsedSeconds = 0
+
+    /// True while the timer is paused by leaving the arrest view:
+    /// `elapsedSeconds` and the announcement count are preserved
+    /// for `resume()`.
+    private(set) var isPaused = false
 
     private let speaker: ArrestSpeaker
     private let now: () -> Date
@@ -103,17 +114,47 @@ final class ArrestTimer {
         elapsedSeconds = 0
         announcedCount = 0
         isRunning = true
+        isPaused = false
         speaker.beginAnnouncements()
     }
 
     /// Stops the timer: the elapsed display freezes where it is and
-    /// no further announcements are spoken.
+    /// no further announcements are spoken. A stop is a reset point
+    /// — the timer cannot be resumed from a stop, only restarted
+    /// from zero by `start()`.
     func stop() {
         guard isRunning, let startedAt else { return }
         elapsedSeconds = max(0, Int(now().timeIntervalSince(startedAt)))
         isRunning = false
+        isPaused = false
         self.startedAt = nil
         speaker.endAnnouncements()
+    }
+
+    /// Pauses the timer when the arrest view is left: the elapsed
+    /// display freezes and announcements end, but the elapsed time
+    /// and the announcement count are preserved so `resume()` can
+    /// continue the same run. No-op unless the timer is running.
+    func pause() {
+        guard isRunning, let startedAt else { return }
+        elapsedSeconds = max(0, Int(now().timeIntervalSince(startedAt)))
+        isRunning = false
+        isPaused = true
+        self.startedAt = nil
+        speaker.endAnnouncements()
+    }
+
+    /// Resumes a paused timer from its preserved elapsed time: the
+    /// clock restarts from the frozen elapsed value and the
+    /// announcement schedule continues where it left off (the next
+    /// announcement is due at its original elapsed time, not a
+    /// fresh interval after the resume). No-op unless paused.
+    func resume() {
+        guard isPaused else { return }
+        startedAt = now().addingTimeInterval(-TimeInterval(elapsedSeconds))
+        isPaused = false
+        isRunning = true
+        speaker.beginAnnouncements()
     }
 
     /// Advances the timer to the injected clock's now. Speaks at

@@ -149,4 +149,95 @@ final class ArrestTimerTests: XCTestCase {
         timer.tick()
         XCTAssertEqual(timer.elapsedText, "1:45")
     }
+
+    // MARK: - Pause / resume (leaving and re-entering the arrest view)
+
+    func testPauseFreezesElapsedAndEndsAnnouncements() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+        clock.advance(by: 130)
+        timer.tick()
+        timer.pause()
+
+        XCTAssertFalse(timer.isRunning)
+        XCTAssertTrue(timer.isPaused)
+        XCTAssertEqual(timer.elapsedSeconds, 130)
+        XCTAssertEqual(speaker.endCount, 1)
+
+        // Time passing while paused changes nothing: the display
+        // stays frozen and no further announcements are spoken.
+        clock.advance(by: 600)
+        timer.tick()
+        XCTAssertEqual(timer.elapsedSeconds, 130)
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
+    }
+
+    func testResumeContinuesElapsedAndScheduleFromPause() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+        clock.advance(by: 100)
+        timer.tick()
+        timer.pause()
+
+        // Time spent away from the view does not count.
+        clock.advance(by: 600)
+        timer.resume()
+        XCTAssertTrue(timer.isRunning)
+        XCTAssertFalse(timer.isPaused)
+        XCTAssertEqual(speaker.beginCount, 2)
+
+        // The schedule continues from the paused elapsed: the
+        // first announcement lands at 105 s of elapsed time, the
+        // second at 225 s — not 105 s after the resume.
+        clock.advance(by: 5)
+        timer.tick()
+        XCTAssertEqual(timer.elapsedSeconds, 105)
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
+
+        clock.advance(by: 120)
+        timer.tick()
+        XCTAssertEqual(timer.elapsedSeconds, 225)
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor", "Charge monitor"])
+    }
+
+    func testStartAfterPauseResetsElapsedAndSchedule() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+        clock.advance(by: 130)
+        timer.tick()
+        timer.pause()
+
+        timer.start()
+        XCTAssertTrue(timer.isRunning)
+        XCTAssertFalse(timer.isPaused)
+        XCTAssertEqual(timer.elapsedSeconds, 0)
+        XCTAssertEqual(speaker.beginCount, 2)
+
+        clock.advance(by: 105)
+        timer.tick()
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor", "Charge monitor"])
+    }
+
+    func testPauseAndResumeAreNoOpsWhenNotApplicable() {
+        let (timer, speaker, clock) = makeTimer()
+
+        // Never started: neither pause nor resume does anything.
+        timer.pause()
+        timer.resume()
+        XCTAssertFalse(timer.isRunning)
+        XCTAssertFalse(timer.isPaused)
+        XCTAssertEqual(speaker.beginCount, 0)
+        XCTAssertEqual(speaker.endCount, 0)
+
+        // Stopped is not resumable: a stop is a reset point, so
+        // resume after a stop leaves the timer stopped.
+        timer.start()
+        clock.advance(by: 10)
+        timer.tick()
+        timer.stop()
+        timer.resume()
+        XCTAssertFalse(timer.isRunning)
+        XCTAssertFalse(timer.isPaused)
+        XCTAssertEqual(speaker.beginCount, 1)
+    }
 }

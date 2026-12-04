@@ -20,10 +20,12 @@
 //  VoiceOver labels (spec §9.3).
 //  The arrest timer (Kyle amendments, 2026-12-03) opens the
 //  screen: a running elapsed timer that starts automatically when
-//  the view opens (no Start tap; Stop remains for a manual stop,
-//  after which Start restarts it from zero) and voices "Charge
-//  monitor" through the device speaker — first at 1:45 elapsed,
-//  then every 2 minutes — via ArrestTimer (Services/ArrestTimer.swift).
+//  the view opens (no Start tap; leaving pauses it and re-entering
+//  resumes from the same elapsed time; Stop remains for a manual
+//  stop, after which Start restarts it from zero) and voices
+//  "Charge monitor" through the device speaker — first at 1:45
+//  elapsed, then every 2 minutes — via ArrestTimer
+//  (Services/ArrestTimer.swift).
 //
 
 import SwiftUI
@@ -159,12 +161,23 @@ struct CardiacArrestView: View {
         }
         .onAppear {
             // Auto-start (Kyle, 2026-12-03): selecting cardiac
-            // arrest starts the clock — no Start tap. Each entry
-            // builds a fresh timer, so re-entering the view
-            // restarts the clock at 0:00. The Start control below
-            // is only reached after a manual stop, where it
-            // restarts the timer from zero.
-            arrestTimer.start()
+            // arrest starts the clock — no Start tap. Re-entering
+            // after leaving resumes the paused clock from the
+            // elapsed time it had when the view was left (Kyle
+            // refinement, 2026-12-03); a fresh zero start happens
+            // only on the first appearance or after a manual stop.
+            // The Start control below is only reached after a
+            // manual stop, where it restarts the timer from zero.
+            if arrestTimer.isPaused {
+                arrestTimer.resume()
+            } else if !arrestTimer.isRunning {
+                arrestTimer.start()
+            }
+        }
+        .onDisappear {
+            // Leaving the arrest view pauses the clock; the
+            // elapsed time is preserved for the resume above.
+            arrestTimer.pause()
         }
     }
 
