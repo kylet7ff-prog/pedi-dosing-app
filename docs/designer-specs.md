@@ -133,8 +133,8 @@ Applies to the **Home screen header** (the app's front door, matching the previe
   - Line 1: **CONTRA COSTA FIRE** — `screenTitle` token, white, letter-spaced slightly (preview: weight 800, the agency accent in `goldLight`; in the app the whole line is white with the chevron carrying the gold).
   - Line 2, directly under it, exactly: **Medication Dosing Guide** — `.subheadline`, color `headerSubtle`.
 - Directly under the band, the **chevron stripe**: 10 pt tall, full width, diagonal stripes alternating `red` and `gold` (the ConFire chevron from the rigs, the dashboard, and the preview).
-- VoiceOver: the two lines are one accessibility element labeled "Contra Costa Fire. Pediatric Dosing Guide." (§9.3).
-- Exact copy is Kyle's: line 1 is `CONTRA COSTA FIRE`, line 2 is `Pediatric Dosing Guide` — no other wording, no "LEMSA" in the header.
+- VoiceOver: the two lines are one accessibility element labeled "Contra Costa Fire. Medication Dosing Guide." (§9.3).
+- Exact copy is Kyle's: line 1 is `CONTRA COSTA FIRE`, line 2 is `Medication Dosing Guide` — no other wording, no "LEMSA" in the header.
 
 ## 6. Component specs
 
