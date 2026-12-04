@@ -17,17 +17,31 @@ import XCTest
 final class ArrestTimerTests: XCTestCase {
 
     /// An ArrestSpeaker that records what it was asked to say —
-    /// and at what volume, so the max-volume pin is provable.
+    /// and at what volume, so the max-volume pin is provable. It
+    /// also records an ordered event log ("beep" / "beepMissing" /
+    /// "speak") so the beep-before-speech cue order is provable.
     private final class FakeSpeaker: ArrestSpeaker {
         private(set) var spokenTexts: [String] = []
         private(set) var spokenVolumes: [Float] = []
+        private(set) var events: [String] = []
         private(set) var beginCount = 0
         private(set) var endCount = 0
 
+        /// When true, the beep clip is simulated missing: the beep
+        /// attempt is recorded as "beepMissing" but the completion
+        /// still fires, exactly as the real announcer's fail-safe
+        /// requires — a beep problem must never block the cue.
+        var beepClipMissing = false
+
         func beginAnnouncements() { beginCount += 1 }
+        func playAlertBeeps(completion: @escaping () -> Void) {
+            events.append(beepClipMissing ? "beepMissing" : "beep")
+            completion()
+        }
         func speak(_ text: String, volume: Float) {
             spokenTexts.append(text)
             spokenVolumes.append(volume)
+            events.append("speak")
         }
         func endAnnouncements() { endCount += 1 }
     }
@@ -145,6 +159,65 @@ final class ArrestTimerTests: XCTestCase {
         clock.advance(by: 5)
         timer.tick()
 
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
+        XCTAssertEqual(speaker.spokenVolumes, [1.0])
+    }
+
+    // MARK: - Beep-beep alert before each spoken cue
+
+    func testCuePlaysBeepsBeforeSpeaking() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+        clock.advance(by: 105)
+        timer.tick()
+
+        // The beep-beep alert sounds first; the spoken phrase
+        // starts only when the beeps finish.
+        XCTAssertEqual(speaker.events, ["beep", "speak"])
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
+    }
+
+    func testCatchUpCuePlaysBeepsBeforeSpeaking() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+
+        // Several cues come due between ticks and collapse into a
+        // single cue — the collapsed cue still gets its beeps,
+        // in the same beep-then-speak order.
+        clock.advance(by: 600)
+        timer.tick()
+
+        XCTAssertEqual(speaker.events, ["beep", "speak"])
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
+    }
+
+    func testCueAfterResumePlaysBeepsBeforeSpeaking() {
+        let (timer, speaker, clock) = makeTimer()
+        timer.start()
+        clock.advance(by: 100)
+        timer.tick()
+        timer.pause()
+
+        clock.advance(by: 600)
+        timer.resume()
+        clock.advance(by: 5)
+        timer.tick()
+
+        XCTAssertEqual(speaker.events, ["beep", "speak"])
+        XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
+    }
+
+    func testMissingBeepClipStillSpeaksTheCueOnTime() {
+        let (timer, speaker, clock) = makeTimer()
+        speaker.beepClipMissing = true
+        timer.start()
+
+        // The beep clip is missing, but the fail-safe completion
+        // still fires: the spoken cue is neither blocked nor late.
+        clock.advance(by: 105)
+        timer.tick()
+
+        XCTAssertEqual(speaker.events, ["beepMissing", "speak"])
         XCTAssertEqual(speaker.spokenTexts, ["Charge monitor"])
         XCTAssertEqual(speaker.spokenVolumes, [1.0])
     }

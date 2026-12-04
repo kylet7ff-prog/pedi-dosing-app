@@ -8,6 +8,10 @@
 //  2 minutes (3:45, 5:45, …), i.e. 15 seconds before each 2-minute
 //  rhythm check, for as long as the timer runs. Kyle: "Start the
 //  first 'charge monitor' at 1:45 then every 2 minutes from there."
+//  Each cue is preceded by a beep-beep alert (Kyle, 2026-12-03):
+//  the bundled beep-beep.mp3 plays first and the spoken phrase
+//  starts when the beeps finish; a beep failure never blocks the
+//  spoken cue.
 //
 //  The schedule and the speech sit behind small abstractions so the
 //  timing is unit-tested with a fake clock and a fake speaker:
@@ -62,6 +66,13 @@ protocol ArrestSpeaker {
     /// Prepares the output path for announcements (the real
     /// announcer configures and activates its audio session here).
     func beginAnnouncements()
+    /// Plays the beep-beep alert that precedes each spoken cue and
+    /// calls `completion` when the beeps finish, so the spoken
+    /// phrase starts as the beeps end. The completion is called
+    /// exactly once, always — including when the beep clip is
+    /// missing or fails to play — so a beep problem can never
+    /// delay or block the spoken announcement.
+    func playAlertBeeps(completion: @escaping () -> Void)
     /// Speaks `text` aloud through the device speaker at
     /// `volume` (0.0–1.0, the AVSpeechUtterance range).
     func speak(_ text: String, volume: Float)
@@ -168,17 +179,24 @@ final class ArrestTimer {
     /// most one announcement per tick: if several announcements came
     /// due since the last tick (e.g. ticks were throttled in the
     /// background), they collapse into a single "Charge monitor"
-    /// rather than repeating back to back.
+    /// rather than repeating back to back. Every cue — normal,
+    /// collapsed catch-up, or after a resume — is preceded by the
+    /// beep-beep alert: the beeps play first and the spoken phrase
+    /// starts when they finish. The beep's completion always fires
+    /// (see `ArrestSpeaker.playAlertBeeps`), so the spoken cue is
+    /// never blocked by a beep problem.
     func tick() {
         guard isRunning, let startedAt else { return }
         elapsedSeconds = max(0, Int(now().timeIntervalSince(startedAt)))
         let dueCount = ArrestAnnouncementSchedule.announcementTimes(upTo: elapsedSeconds).count
         if dueCount > announcedCount {
             announcedCount = dueCount
-            speaker.speak(
-                ArrestAnnouncementSchedule.announcementText,
-                volume: ArrestAnnouncementSchedule.announcementVolume
-            )
+            speaker.playAlertBeeps { [speaker] in
+                speaker.speak(
+                    ArrestAnnouncementSchedule.announcementText,
+                    volume: ArrestAnnouncementSchedule.announcementVolume
+                )
+            }
         }
     }
 }
@@ -191,20 +209,48 @@ final class ArrestTimer {
 /// active from `beginAnnouncements()` to `endAnnouncements()`, so
 /// announcements continue with the screen locked.
 ///
+/// Each cue is preceded by the beep-beep alert (Kyle, 2026-12-03):
+/// the bundled `beep-beep.mp3` clip plays through the same playback
+/// session via AVAudioPlayer, and the spoken utterance starts when
+/// the player reports it finished. The beep is fail-safe — a
+/// missing clip, a player that cannot be created, a decode error,
+/// or a refused play() all call the cue's completion immediately,
+/// so the spoken announcement is never delayed or blocked.
+///
 /// This is the single point where cue utterances are created, and
 /// each one is pinned to the requested volume — for announcements
 /// that is `ArrestAnnouncementSchedule.announcementVolume` (1.0,
 /// the AVSpeechUtterance maximum), so no cue can go out quieter.
-/// Utterance volume is relative to the iPhone's hardware volume,
-/// which an app cannot override: 1.0 is the loudest the API allows.
-final class SpeechAnnouncer: ArrestSpeaker {
+/// The beep player is likewise pinned to volume 1.0. Utterance
+/// volume is relative to the iPhone's hardware volume, which an
+/// app cannot override: 1.0 is the loudest the API allows.
+final class SpeechAnnouncer: NSObject, ArrestSpeaker {
 
     private let synthesizer = AVSpeechSynthesizer()
+    private var beepPlayer: AVAudioPlayer?
+    private var pendingBeepCompletion: (() -> Void)?
 
     func beginAnnouncements() {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .default, options: [.duckOthers])
         try? session.setActive(true)
+    }
+
+    func playAlertBeeps(completion: @escaping () -> Void) {
+        guard let url = Bundle.main.url(forResource: "beep-beep", withExtension: "mp3"),
+              let player = try? AVAudioPlayer(contentsOf: url) else {
+            // Fail-safe: no clip, no beeps — the spoken cue
+            // still fires on time.
+            completion()
+            return
+        }
+        beepPlayer = player
+        pendingBeepCompletion = completion
+        player.delegate = self
+        player.volume = 1.0
+        if !player.play() {
+            finishBeeps()
+        }
     }
 
     func speak(_ text: String, volume: Float) {
@@ -214,7 +260,39 @@ final class SpeechAnnouncer: ArrestSpeaker {
     }
 
     func endAnnouncements() {
+        // Drop any pending beep completion first, so a cue whose
+        // beeps are still playing when announcements end is never
+        // spoken after the fact.
+        pendingBeepCompletion = nil
+        beepPlayer?.stop()
+        beepPlayer = nil
         synthesizer.stopSpeaking(at: .immediate)
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    }
+
+    /// Fires the pending cue completion exactly once and releases
+    /// the beep player. Called when the beeps finish, when they
+    /// fail, and when play() refuses to start.
+    private func finishBeeps() {
+        let completion = pendingBeepCompletion
+        pendingBeepCompletion = nil
+        beepPlayer = nil
+        completion?()
+    }
+}
+
+extension SpeechAnnouncer: AVAudioPlayerDelegate {
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        // Ignore stale callbacks from a player that is no longer
+        // the current beep player (e.g. one stopped by
+        // `endAnnouncements`, whose completion was already dropped).
+        guard player === beepPlayer else { return }
+        finishBeeps()
+    }
+
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        guard player === beepPlayer else { return }
+        finishBeeps()
     }
 }
