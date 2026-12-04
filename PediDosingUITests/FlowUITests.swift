@@ -94,6 +94,36 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(volume.exists)
     }
 
+    // Task 3.4, as amended by Kyle (2026-12-03): the medication
+    // detail header — the medication name over the band line — sits
+    // on a background of the band's own color (Theme.bandColor /
+    // Theme.onBandColor, spec §3.2), the same treatment as the
+    // color screen's band header, pinned above the draw-up volume
+    // hero.
+    @MainActor
+    func testMedicationDetailHeaderShowsMedicationAndBand() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstColor = app.staticTexts["Testred"]
+        XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
+        firstColor.tap()
+
+        let medication = app.staticTexts["Testmed"]
+        XCTAssertTrue(medication.waitForExistence(timeout: 5))
+        medication.tap()
+
+        let header = app.otherElements["medicationDetailHeader"]
+        XCTAssertTrue(header.waitForExistence(timeout: 5))
+        XCTAssertEqual(header.label, "Testmed, Testred, 1 to 2 kilograms")
+
+        let volume = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "10 mL (fake)")
+        ).firstMatch
+        XCTAssertTrue(volume.exists)
+        XCTAssertLessThan(header.frame.minY, volume.frame.minY)
+    }
+
     // Task 3.5: the arrest view for a color shows only that color's
     // cardiac arrest medications — Testred's arrest medication in the
     // fixture is Testdrug; Testmed's Testred dose is not an arrest dose

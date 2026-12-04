@@ -2,14 +2,19 @@
 //  MedicationDetailView.swift
 //  PediDosing
 //
-//  One medication for one color (Task 3.4): the draw-up volume is
-//  the highlighted hero — the mL is what the paramedic acts on
-//  (Kyle's Phase 6 amendment, spec §7.3) — with the dose directly
-//  under it, then the concentration, then the guide notes verbatim
-//  and in full in their own panel. All display text comes from the
-//  guide data, never computed by the app. The RECORD button
-//  (Task 4.2) appends the displayed dose with the exact tap time to
-//  the current call log, starting a new call first if none is
+//  One medication for one color (Task 3.4): the screen opens with
+//  a header block — the medication name over the band line — on a
+//  background of the band's own color (Kyle's amendment,
+//  2026-12-03; Theme.bandColor / Theme.onBandColor, spec §3.2,
+//  the same treatment as the color screen's band header). Below
+//  it, the draw-up volume is the highlighted hero — the mL is
+//  what the paramedic acts on (Kyle's Phase 6 amendment, spec
+//  §7.3) — with the dose directly under it, then the
+//  concentration, then the guide notes verbatim and in full in
+//  their own panel. All display text comes from the guide data,
+//  never computed by the app. The RECORD button (Task 4.2)
+//  appends the displayed dose with the exact tap time to the
+//  current call log, starting a new call first if none is
 //  active; one tap is one record, with no confirmation dialog —
 //  gloves, under pressure. Colors and type come from Theme
 //  (Task 6.1, spec §3–§4, §6.2, §7.3).
@@ -26,89 +31,125 @@ struct MedicationDetailView: View {
     @State private var lastRecordedAt: Date?
 
     var body: some View {
-        // A scrolling column (spec §7.3, §9.2): at the largest text
-        // sizes the content scrolls instead of clipping, so the
-        // dose, the full notes, and the RECORD button are always
-        // reachable. The column is capped at 800 pt and centered on
-        // iPad (spec §8).
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if let dose {
-                    if let volumeText = dose.volumeText {
-                        // The draw-up volume is the hero (spec §7.3):
-                        // a goldPale highlight panel. The panel is a
-                        // fixed light highlight in both appearances,
-                        // so its text uses the fixed dark tokens,
-                        // never dynamic ink.
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Draw up")
+        // The band-color header is pinned above the scrolling
+        // column, so the medication and its band stay identified at
+        // every scroll position — the same placement as the color
+        // screen's band header above its list.
+        VStack(spacing: 0) {
+            medicationHeader
+
+            // A scrolling column (spec §7.3, §9.2): at the largest
+            // text sizes the content scrolls instead of clipping,
+            // so the dose, the full notes, and the RECORD button
+            // are always reachable. The column is capped at 800 pt
+            // and centered on iPad (spec §8).
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    if let dose {
+                        if let volumeText = dose.volumeText {
+                            // The draw-up volume is the hero (spec §7.3):
+                            // a goldPale highlight panel. The panel is a
+                            // fixed light highlight in both appearances,
+                            // so its text uses the fixed dark tokens,
+                            // never dynamic ink.
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Draw up")
+                                    .font(Theme.Typography.sectionTitle)
+                                    .textCase(.uppercase)
+                                    .foregroundStyle(Theme.maroon)
+                                Text(volumeText)
+                                    .font(Theme.Typography.volumeHero)
+                                    .foregroundStyle(Theme.black)
+                            }
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Theme.goldPale, in: RoundedRectangle(cornerRadius: 14))
+                            Text(dose.doseText)
+                                .font(Theme.Typography.dose)
+                                .foregroundStyle(Theme.ink)
+                        } else {
+                            // No volume in the guide for this dose: the
+                            // dose itself takes the hero treatment
+                            // (spec §7.3).
+                            Text(dose.doseText)
+                                .font(Theme.Typography.volumeHero)
+                                .foregroundStyle(Theme.ink)
+                        }
+                    }
+                    Text(medication.concentration)
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.muted)
+                    if let notes = medication.notes {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Guide notes")
                                 .font(Theme.Typography.sectionTitle)
                                 .textCase(.uppercase)
-                                .foregroundStyle(Theme.maroon)
-                            Text(volumeText)
-                                .font(Theme.Typography.volumeHero)
-                                .foregroundStyle(Theme.black)
+                                .foregroundStyle(Theme.accentText)
+                            Text(notes)
+                                .font(Theme.Typography.body)
+                                .foregroundStyle(Theme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(16)
+                        .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.goldPale, in: RoundedRectangle(cornerRadius: 14))
-                        Text(dose.doseText)
-                            .font(Theme.Typography.dose)
-                            .foregroundStyle(Theme.ink)
-                    } else {
-                        // No volume in the guide for this dose: the
-                        // dose itself takes the hero treatment
-                        // (spec §7.3).
-                        Text(dose.doseText)
-                            .font(Theme.Typography.volumeHero)
-                            .foregroundStyle(Theme.ink)
+                        .background(Theme.notesBackground, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Theme.line, lineWidth: 1)
+                        }
                     }
-                }
-                Text(medication.concentration)
-                    .font(Theme.Typography.body)
-                    .foregroundStyle(Theme.muted)
-                if let notes = medication.notes {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Guide notes")
-                            .font(Theme.Typography.sectionTitle)
-                            .textCase(.uppercase)
-                            .foregroundStyle(Theme.accentText)
-                        Text(notes)
-                            .font(Theme.Typography.body)
+                    if let lastRecordedAt {
+                        Text("Recorded \(lastRecordedAt.formatted(date: .omitted, time: .standard))")
+                            .font(Theme.Typography.rowTitle)
                             .foregroundStyle(Theme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("recordConfirmation")
                     }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.notesBackground, in: RoundedRectangle(cornerRadius: 12))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(Theme.line, lineWidth: 1)
+                    Button("RECORD") {
+                        recordDose()
                     }
+                    .buttonStyle(.plain)
+                    .font(Theme.Typography.recordButton)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
+                    .accessibilityIdentifier("recordDoseButton")
+                    .accessibilityLabel("Record \(medication.name)")
                 }
-                if let lastRecordedAt {
-                    Text("Recorded \(lastRecordedAt.formatted(date: .omitted, time: .standard))")
-                        .font(Theme.Typography.rowTitle)
-                        .foregroundStyle(Theme.ink)
-                        .accessibilityIdentifier("recordConfirmation")
-                }
-                Button("RECORD") {
-                    recordDose()
-                }
-                .buttonStyle(.plain)
-                .font(Theme.Typography.recordButton)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Theme.maroon, in: RoundedRectangle(cornerRadius: 10))
-                .accessibilityIdentifier("recordDoseButton")
-                .accessibilityLabel("Record \(medication.name)")
+                .padding()
+                .frame(maxWidth: 800, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .padding()
-            .frame(maxWidth: 800, alignment: .leading)
-            .frame(maxWidth: .infinity)
         }
         .background(Theme.paper)
         .navigationTitle(medication.name)
+    }
+
+    /// The medication header: the medication name over the band
+    /// line (band name + weight range), on a full-width background
+    /// of the band's own color with its paired text color — the
+    /// same treatment as the color screen's band header (spec
+    /// §3.2, §9.5: band identity is never carried by color alone,
+    /// so the band is always named as text).
+    private var medicationHeader: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(medication.name)
+                .font(Theme.Typography.screenTitle)
+                .foregroundStyle(Theme.onBandColor(for: color.colorName))
+            Text(bandLineText)
+                .font(Theme.Typography.secondary)
+                .foregroundStyle(Theme.onBandColor(for: color.colorName))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Theme.bandColor(for: color.colorName))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("medicationDetailHeader")
+        .accessibilityLabel("\(medication.name), \(color.colorName), \(Int(color.minWeightKg)) to \(Int(color.maxWeightKg)) kilograms")
+    }
+
+    private var bandLineText: String {
+        "\(color.colorName) · \(Int(color.minWeightKg))–\(Int(color.maxWeightKg)) kg"
     }
 
     /// This medication's dose for the selected color — the dose this
