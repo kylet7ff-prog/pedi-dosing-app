@@ -45,10 +45,14 @@ final class FlowUITests: XCTestCase {
         XCTAssertLessThan(testblue.frame.minY, testgreen.frame.minY)
     }
 
-    // Task 3.3 (hard requirement): on a color screen, the CARDIAC
-    // ARREST button is the first element, above the medication list.
+    // Task 3.3, as amended by Kyle (2026-12-03): on a color screen,
+    // the order at the top is the color band header first, then the
+    // CARDIAC ARREST button directly below it, then the medication
+    // list. (This refines the original Task 3.3 "button is the first
+    // element" placement — the button remains the first element of
+    // the medication-list area, under the band header.)
     @MainActor
-    func testCardiacArrestButtonIsFirstElementOnColorScreen() throws {
+    func testCardiacArrestButtonIsBelowBandHeaderOnColorScreen() throws {
         let app = XCUIApplication()
         app.launch()
 
@@ -56,11 +60,15 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
         firstColor.tap()
 
+        let bandHeader = app.otherElements["colorBandHeader"]
+        XCTAssertTrue(bandHeader.waitForExistence(timeout: 5))
+
         let arrestButton = app.buttons["cardiacArrestButton"]
         XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
 
         let firstMedication = app.staticTexts["Testmed"]
         XCTAssertTrue(firstMedication.exists)
+        XCTAssertLessThan(bandHeader.frame.minY, arrestButton.frame.minY)
         XCTAssertLessThan(arrestButton.frame.minY, firstMedication.frame.minY)
     }
 
@@ -398,13 +406,14 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["exportTimelineButton"].exists)
     }
 
-    // Task 6.2 (plan-named): at the largest accessibility text size,
-    // the CARDIAC ARREST button is still the first element on the
-    // color screen, above the first medication button. Written at
-    // the largest size (Accessibility XXXL), which covers the plan's
-    // stated ".accessibility3" check (spec §9.2).
+    // Task 6.2 (plan-named), as amended by Kyle (2026-12-03): at the
+    // largest accessibility text size, the color screen's order
+    // still holds — band header, then the CARDIAC ARREST button
+    // directly below it, then the first medication button. Written
+    // at the largest size (Accessibility XXXL), which covers the
+    // plan's stated ".accessibility3" check (spec §9.2).
     @MainActor
-    func testArrestButtonFirstAtLargestTextSize() throws {
+    func testArrestButtonBelowBandHeaderAtLargestTextSize() throws {
         let app = XCUIApplication()
         app.launchArguments += [
             "-UIPreferredContentSizeCategoryName",
@@ -416,11 +425,15 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(firstColor.waitForExistence(timeout: 5))
         firstColor.tap()
 
+        let bandHeader = app.otherElements["colorBandHeader"]
+        XCTAssertTrue(bandHeader.waitForExistence(timeout: 5))
+
         let arrestButton = app.buttons["cardiacArrestButton"]
         XCTAssertTrue(arrestButton.waitForExistence(timeout: 5))
 
         let firstMedication = app.staticTexts["Testmed"]
         XCTAssertTrue(firstMedication.exists)
+        XCTAssertLessThan(bandHeader.frame.minY, arrestButton.frame.minY)
         XCTAssertLessThan(arrestButton.frame.minY, firstMedication.frame.minY)
     }
 
