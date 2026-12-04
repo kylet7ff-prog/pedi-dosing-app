@@ -18,8 +18,10 @@
 //  Task 6.2 brought every RECORD button on this screen to the
 //  spec §6.2/§9.1 treatment: full width, 56 pt minimum, named
 //  VoiceOver labels (spec §9.3).
-//  The arrest timer (Kyle amendment, 2026-12-03) opens the screen:
-//  a running elapsed timer with Start/Stop that voices "Charge
+//  The arrest timer (Kyle amendments, 2026-12-03) opens the
+//  screen: a running elapsed timer that starts automatically when
+//  the view opens (no Start tap; Stop remains for a manual stop,
+//  after which Start restarts it from zero) and voices "Charge
 //  monitor" through the device speaker — first at 1:45 elapsed,
 //  then every 2 minutes — via ArrestTimer (Services/ArrestTimer.swift).
 //
@@ -154,6 +156,15 @@ struct CardiacArrestView: View {
         .navigationTitle("Cardiac Arrest")
         .onReceive(timerTicks) { _ in
             arrestTimer.tick()
+        }
+        .onAppear {
+            // Auto-start (Kyle, 2026-12-03): selecting cardiac
+            // arrest starts the clock — no Start tap. Each entry
+            // builds a fresh timer, so re-entering the view
+            // restarts the clock at 0:00. The Start control below
+            // is only reached after a manual stop, where it
+            // restarts the timer from zero.
+            arrestTimer.start()
         }
     }
 

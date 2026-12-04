@@ -146,13 +146,14 @@ final class FlowUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Testmed"].exists)
     }
 
-    // Arrest timer (Kyle amendment, 2026-12-03): the arrest view
-    // shows the elapsed timer and its Start control; tapping Start
-    // starts the timer and swaps in the Stop control. (The voice
-    // announcements themselves are unit-tested against a fake
-    // speaker — ArrestTimerTests.)
+    // Arrest timer (Kyle amendment, 2026-12-03): the timer starts
+    // automatically when the arrest view opens — no Start tap — so
+    // the Stop control is showing on arrival and the Start control
+    // is not. Stopping manually swaps Stop for Start, which restarts
+    // the clock from zero. (The voice announcements themselves are
+    // unit-tested against a fake speaker — ArrestTimerTests.)
     @MainActor
-    func testArrestViewShowsTimerAndStartControl() throws {
+    func testArrestViewAutoStartsTimerWhenOpened() throws {
         let app = XCUIApplication()
         app.launch()
 
@@ -168,14 +169,17 @@ final class FlowUITests: XCTestCase {
 
         let timerDisplay = app.staticTexts["arrestTimerDisplay"]
         XCTAssertTrue(timerDisplay.waitForExistence(timeout: 5))
-        XCTAssertEqual(timerDisplay.label, "0:00")
 
-        let startButton = app.buttons["arrestTimerStartButton"]
-        XCTAssertTrue(startButton.exists)
-        startButton.tap()
-
+        // Auto-started on entry: Stop is up with no Start tap, and
+        // Start is nowhere on the screen.
         XCTAssertTrue(app.buttons["arrestTimerStopButton"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["arrestTimerStartButton"].exists)
+
+        // A manual stop freezes the clock and offers Start to
+        // restart it from zero.
+        app.buttons["arrestTimerStopButton"].tap()
+        XCTAssertTrue(app.buttons["arrestTimerStartButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["arrestTimerStopButton"].exists)
     }
 
     // Task 3.5: when the guide has no defibrillation settings for a

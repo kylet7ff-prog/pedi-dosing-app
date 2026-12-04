@@ -362,6 +362,8 @@ Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and a
 - [ ] Run — expect failures. [MAC] Implement. Run — expect pass. [MAC]
 - [ ] Commit: all five files — message `feat: arrest timer with Charge monitor voice announcements`.
 
+**Amendment (Kyle, 2026-12-03):** the arrest timer starts automatically when the cardiac arrest view opens — no Start tap. Kyle: "Have it automatically start the clock when you select cardiac arrest." `CardiacArrestView` now calls `arrestTimer.start()` from `.onAppear`; each entry builds a fresh timer, so re-entering the view restarts the clock at 0:00. Control design: the Stop control (`arrestTimerStopButton`) shows while the timer runs; the Start control (`arrestTimerStartButton`) is kept but is now only reached after a manual stop, where it restarts the timer from zero under Task 8.1's existing start-after-stop semantics — it is no longer the entry point. The announcement schedule (exactly "Charge monitor" at 105 s, then every 120 s), the `ArrestTimer` / `ArrestAnnouncementSchedule` / `ArrestSpeaker` API, and the audio behavior (`.playback` + `.duckOthers`, Audio background mode) are unchanged, so `ArrestTimerTests` needs no changes. The UI test `testArrestViewShowsTimerAndStartControl` is renamed `testArrestViewAutoStartsTimerWhenOpened` and now asserts the timer display and the Stop control are present on arrival with no Start control anywhere, then taps Stop and asserts Start appears; the old test's exact "0:00" label assertion is dropped because the auto-started clock is already running when the assertion would run.
+
 ---
 
 ## Workspace (set up by SPA Planner, 2026-12-03)
