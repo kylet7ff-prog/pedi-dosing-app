@@ -5,6 +5,7 @@
 **Consumed by:** plan Phase 6 (`docs/plans/2026-12-03-pediatric-dosing-app.md`, Tasks 6.1–6.2). Task 6.1 transcribes §3–§6 into `PediDosing/Views/Theme.swift` and the view files; Task 6.2 implements §9.
 **Theme source — RESOLVED:** the plan's Phase 6 gate left the theme source open (contracosta.ca.gov vs ccHealth.org vs ConFire livery). Kyle resolved it: **ConFire colors** — the engine-livery palette already used in his Morning Brief Dashboard and in the app preview (`~/workspace/spa-ios-app/preview/index.html`). Every hex in §3 is transcribed from that preview's stylesheet; no hex in this spec is invented. Where the preview defines only a light appearance, §3 derives the dark-appearance value from another color the preview itself uses on dark surfaces (each such token says so).
 **Branding — Kyle's direction (2026-12-03, given on the preview):** the header reads **CONTRA COSTA FIRE**, with the line under it exactly **Pediatric Dosing Guide** (§5).
+**Amendment — Kyle's direction (2026-12-03, during Phase 6):** on Color detail, the medications are presented as **large selectable buttons** that lead to each medication's page (§6.7, §7.2). On Medication detail, the **draw-up volume (mL) is the highlighted, most prominent element — ahead of the dose** — because the mL is what the paramedic acts on; the guide notes get prominent, set-apart treatment and are **shown in full** (§7.3). This supersedes the dose-first hierarchy the screen was originally built with (plan Task 3.4's "dose text, largest font on screen"); the plan records the same amendment under Phase 6.
 
 ---
 
@@ -102,8 +103,9 @@ System font only; **Dynamic Type text styles only — no fixed point sizes anywh
 
 | Token | Text style | Weight | Used for |
 |---|---|---|---|
-| `dose` | `.largeTitle` | bold | The dose text on Medication detail and Cardiac arrest rows — the largest text on its screen (design rule, Task 3.4). |
-| `volume` | `.title2` | semibold | "Draw up …" volume text; defib joule values. |
+| `volumeHero` | `.largeTitle` | black | The draw-up volume on Medication detail — the highlighted, most prominent text on the screen (Kyle's amendment; §7.3). |
+| `dose` | `.title` | bold | The dose text on Medication detail — second in the hierarchy, directly under the draw-up volume (§7.3). |
+| `volume` | `.title2` | semibold | Dose and joule values on Cardiac arrest rows; "Draw up …" lines outside Medication detail. |
 | `screenTitle` | `.title3` | bold | Branding header line 1 (§5). |
 | `rowTitle` | `.headline` | (system) | Color names, medication names, log record names, shock labels. |
 | `body` | `.body` | (system) | Guide notes, concentration supporting text, log dose lines. |
@@ -111,6 +113,7 @@ System font only; **Dynamic Type text styles only — no fixed point sizes anywh
 | `footer` | `.footnote` | (system) | Guide version/date footer. |
 | `arrestButton` | `.title2` | black (heavy) | CARDIAC ARREST button label. |
 | `recordButton` | `.title3` | bold | RECORD button labels. |
+| `medicationButton` | `.title3` | bold | Medication names on Color detail's selectable medication buttons (§6.7). |
 | `sectionTitle` | `.headline` | bold, uppercase rendering | Section headers ("Cardiac Arrest Medications", "Defibrillation"). |
 
 ## 5. Branding
@@ -151,6 +154,10 @@ Applies to the **Home screen header** (the app's front door, matching the previe
 ### 6.6 Record-count badge (Home toolbar)
 - On the `Current Call` toolbar item when the active call has records: count in black text on a `gold` capsule (preview's log-button badge treatment).
 
+### 6.7 Medication buttons (Color detail) — Kyle's amendment
+- Each medication on Color detail is a **large selectable button**, not a plain list row: full-width `card` fill, 2 pt `line` border, corner radius 12, minimum height **64 pt**, the medication name in `medicationButton` type with a trailing chevron — it must read as a button you tap, because under pressure nobody should have to guess what is tappable.
+- The buttons sit in the list below the CARDIAC ARREST button with row separators hidden and spacing between them; navigation is unchanged (tap → Medication detail).
+
 ---
 
 ## 7. Screen-by-screen specs
@@ -166,13 +173,15 @@ Layout language is SwiftUI. All screens: content clear of the status bar and hom
 
 ### 7.2 Color detail — `ColorDetailView`
 - **Layout:** vertical stack: CARDIAC ARREST button (§6.1) pinned at top → medication `List`. Navigation title = the color's name.
-- **Rows:** medication name, `rowTitle`, min height 56, in guide order; only medications with a dose for this color (built).
+- **Rows:** the medications are §6.7 selectable buttons — name in `medicationButton` type, min height 64, in guide order; only medications with a dose for this color (built).
 - **States:** a color always has ≥ 1 medication in a valid guide; no empty state is specified (the fixture and the real guide both dose every band for at least one medication — if a future guide broke that, the list would simply be shorter; no placeholder rows).
 - **Controls:** arrest button → Cardiac arrest; medication row → Medication detail.
 
 ### 7.3 Medication detail — `MedicationDetailView`
-- **Layout:** single scrolling column (content must scroll rather than clip at the largest text sizes, §9.2): dose → volume → concentration → notes → recorded confirmation (when present) → RECORD button (§6.2).
-- **Content:** dose text verbatim from the guide (`dose` type — largest on screen); `Draw up <volume>` when the guide gives a volume (`volume` type, `accentText`); concentration (`body`, `muted`); notes **verbatim** from the guide when present (`body`, on a `notesBackground` panel, corner radius 12).
+- **Layout:** single scrolling column (content must scroll rather than clip at the largest text sizes, §9.2): draw-up volume hero → dose → concentration → guide notes panel → recorded confirmation (when present) → RECORD button (§6.2).
+- **Hierarchy (Kyle's amendment — the mL is the point of this screen):** the **draw-up volume is first and most prominent**: a highlight panel (`goldPale` fill, corner radius 14) carrying a `DRAW UP` caption (`sectionTitle` type, `maroon`) over the volume text verbatim from the guide in `volumeHero` type. Because the panel is a fixed light highlight in both appearances, its text uses the fixed dark tokens (`black` for the volume, `maroon` for the caption) — never the dynamic `ink`, which is white in dark appearance. The **dose** follows directly under the panel in `dose` type — prominent, but second. Concentration under that (`body`, `muted`).
+- **Fallback:** when the guide gives no volume for the dose, there is no panel and the dose text itself takes the `volumeHero` treatment — the screen's hero is always the number the paramedic acts on.
+- **Guide notes — prominent and complete:** the notes sit in their own set-apart panel (`notesBackground` fill, `line` border, corner radius 12) headed `Guide notes` (`sectionTitle` type, `accentText`), with the guide's text **verbatim and in full — never truncated, never summarized** (the screen scrolls to fit them). Notes absent → panel omitted.
 - **States:** no dose for the color cannot occur (the list only links medications that have one). Notes absent → panel omitted. After a record: the confirmation line appears with the exact recorded time.
 - **Controls:** RECORD (identifier `recordDoseButton`) per §6.2/§9.4.
 

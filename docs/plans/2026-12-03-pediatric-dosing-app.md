@@ -303,6 +303,8 @@ Planner's recommendation (Kyle decides): **GitHub Actions for the baseline and a
 
 **Gate resolved (2026-12-03):** Kyle chose the **ConFire livery** (the palette of his Morning Brief Dashboard and the app preview). SPA Designer specs delivered at `docs/designer-specs.md` — every hex transcribed from the preview stylesheet, branding per Kyle's direction on the preview (header "CONTRA COSTA FIRE" / "Pediatric Dosing Guide"). Two recorded deviations from the task text below: `Views/Theme.swift` does not exist yet, so Task 6.1 creates it; and Task 6.2's arrest-button test runs at the largest accessibility text size (spec §9.2), which covers the ".accessibility3" check stated below.
 
+**Amendment (Kyle, 2026-12-03):** the medication flow's presentation changes. (1) On Color detail, medications are presented as **large selectable buttons** leading to each medication's page (spec §6.7) — this supersedes the plain-row treatment built in Tasks 3.2–3.3 for the medication list. (2) On Medication detail, the **draw-up volume (mL) is the highlighted, most prominent element, ahead of the dose**, and the LEMSA guide notes are prominent, set apart, and shown in full (spec §7.3) — this supersedes Task 3.4's "dose text (largest font on screen)" ordering. Both changes are implemented in Phase 6 (Tasks 6.1–6.2) against the amended spec; no dosing content changes.
+
 ### Task 6.1: Theme tokens from Designer specs
 - **Files:** modify `PediDosing/Views/Theme.swift`; modify the five view files to consume tokens.
 - [ ] Transcribe the spec's colors/fonts into `Theme` tokens verbatim (cite spec section in a comment per token).
